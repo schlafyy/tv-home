@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
