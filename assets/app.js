@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.4.4';
+  var VERSION = '1.5.0';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -635,7 +635,7 @@
     }
     try {
       tizen.application.launchAppControl(new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view', null, null, null, data),
-        TIZENBREW_ID, function () {}, function () { toast('TizenBrew could not be opened.'); });
+        TIZENBREW_ID, function () { watchReturn(TIZENBREW_ID); }, function () { toast('TizenBrew could not be opened.'); });
     } catch (e) { toast('TizenBrew could not be opened.'); }
   }
 
@@ -648,10 +648,34 @@
     else toast('Add Stremio Kai in TizenBrew to play from here.');
   }
 
+  // Back to Home after an app closes. Samsung sends you to its own screen when an app exits, so Home
+  // watches the app it opened and comes back once it has closed, unless another app was opened meanwhile.
+  var returnTimer;
+  function returnOn() { return store.get('return', true); }
+  function watchReturn(appId) {
+    if (!IS_APP || !returnOn()) return;
+    clearInterval(returnTimer);
+    var self = tizen.application.getCurrentApplication().appInfo.id;
+    var before = null; // apps running once the opened one is up
+    var t0 = Date.now();
+    returnTimer = setInterval(function () {
+      if (before && !document.hidden) return clearInterval(returnTimer); // Home is on screen again anyway
+      tizen.application.getAppsContext(function (list) {
+        var ids = list.map(function (c) { return c.appId; });
+        if (ids.indexOf(appId) >= 0) { if (!before) before = ids; return; }
+        if (!before) { if (Date.now() - t0 > 20000) clearInterval(returnTimer); return; } // it never came up
+        clearInterval(returnTimer);
+        var opened = ids.filter(function (id) { return before.indexOf(id) < 0 && id !== self; });
+        if (opened.length) return; // you went to another app: stay out of the way
+        tizen.application.launch(self, function () {}, function () {});
+      }, function () { clearInterval(returnTimer); });
+    }, 1500);
+  }
+
   function launchApp(id, name) {
     if (DEMO) return toast('Opening ' + name);
     try {
-      tizen.application.launch(id, null, function () { toast(name + ' could not be opened.'); });
+      tizen.application.launch(id, function () { watchReturn(id); }, function () { toast(name + ' could not be opened.'); });
     } catch (e) {
       toast(name + ' could not be opened.');
     }
@@ -797,6 +821,10 @@
     opts.push(['Night mode: ' + (nightOn() ? 'on' : 'off') + ' · dim clock 23:00–06:00', function () {
       store.set('night', !nightOn());
       toast('Night mode ' + (nightOn() ? 'on' : 'off') + '.');
+    }]);
+    opts.push(['Back to Home after closing an app: ' + (returnOn() ? 'on' : 'off'), function () {
+      store.set('return', !returnOn());
+      toast('Back to Home after closing an app: ' + (returnOn() ? 'on' : 'off') + '.');
     }]);
     opts.push([(store.get('system', false) ? 'Hide' : 'Show') + ' the TV\'s system parts in All apps', function () {
       store.set('system', !store.get('system', false));
