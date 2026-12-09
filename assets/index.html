@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <div id="sky"><div id="sun"></div><div id="cloudveil"></div></div>
+  <div id="backdrop"><div class="bd" id="bd-a"></div><div class="bd" id="bd-b"></div><div class="scrim"></div></div>
+  <header id="top">
+    <div id="clockbox"><div id="clock">--:--</div><div id="date"></div></div>
+    <div id="weather" hidden><span id="w-icon"></span><span id="w-temp"></span><span id="w-text"></span></div>
+  </header>
+  <section id="info" aria-live="polite"><h1 id="info-title"></h1><p id="info-meta"></p><p id="info-desc"></p></section>
+  <main id="rows"></main>
+</div>
+<div id="overlay" hidden></div>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

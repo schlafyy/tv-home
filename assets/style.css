@@ -1,0 +1,143 @@
+/* 10-foot UI at 1920x1080 on Chromium 63: no flex gap, clamp(), inset, aspect-ratio or backdrop-filter. */
+@font-face { font-family: "Antonio"; font-weight: 100 700; font-display: swap; src: url("fonts/antonio-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Antonio"; font-weight: 100 700; font-display: swap; src: url("fonts/antonio-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("fonts/manrope-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope"; font-weight: 200 800; font-display: swap; src: url("fonts/manrope-latin-ext.woff2") format("woff2"); unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  --sill: #0b0e18;
+  --text: #f6f3ee;
+  --soft: #b9bfd0;
+  --amber: #ffb15c;
+  --display: "Antonio", "Arial Narrow", sans-serif;
+  --sans: "Manrope", "Segoe UI", sans-serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --edge: 96px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--sill); color: var(--text); font: 500 24px/1.4 var(--sans); cursor: none; }
+[hidden] { display: none !important; }
+
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+
+/* ---- the sky: colours set from the hour by app.js ---- */
+#sky {
+  --sky-top: #070b1c; --sky-low: #121a35; --sun-x: 50%; --sun-y: 30%;
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-low) 46%, var(--sill) 68%);
+  transition: background 2s linear;
+}
+#sun {
+  position: absolute; left: var(--sun-x); top: var(--sun-y); width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%;
+  background: radial-gradient(circle, #fff6dc 0, #ffe2a3 30%, rgba(255, 205, 130, .35) 44%, rgba(255, 190, 110, 0) 70%);
+  transition: left 2s linear, top 2s linear;
+}
+#sky.night #sun { width: 96px; height: 96px; margin: -48px 0 0 -48px; background: radial-gradient(circle, #eef0ff 0, #dfe3f5 38%, rgba(200, 210, 255, .18) 52%, rgba(200, 210, 255, 0) 72%); }
+/* stars: one pixel repeated by box-shadow, shown only at night */
+#sky::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 2px; border-radius: 50%; opacity: 0; transition: opacity 2s;
+  box-shadow: 140px 60px #fff, 310px 190px #cdd6ff, 520px 90px #fff, 700px 260px #fff, 860px 40px #dfe6ff, 1010px 170px #fff, 1180px 80px #fff,
+    1340px 230px #cdd6ff, 1500px 120px #fff, 1660px 50px #fff, 1800px 200px #dfe6ff, 240px 330px #fff, 610px 380px #cdd6ff, 980px 330px #fff,
+    1260px 360px #fff, 1580px 310px #fff, 420px 20px #fff, 1110px 20px #cdd6ff, 1730px 390px #fff, 60px 220px #fff;
+}
+#sky.night::before { opacity: .8; }
+#cloudveil {
+  position: absolute; top: 0; left: 0; width: 100%; height: 70%; opacity: 0; transition: opacity 3s;
+  background:
+    radial-gradient(ellipse 520px 120px at 20% 30%, rgba(200, 205, 215, .55), rgba(200, 205, 215, 0)),
+    radial-gradient(ellipse 640px 140px at 62% 18%, rgba(190, 196, 208, .5), rgba(190, 196, 208, 0)),
+    radial-gradient(ellipse 480px 110px at 88% 42%, rgba(180, 186, 200, .45), rgba(180, 186, 200, 0)),
+    linear-gradient(180deg, rgba(90, 98, 115, .55), rgba(90, 98, 115, 0));
+}
+#sky.overcast #cloudveil { opacity: .7; }
+#sky.wet #cloudveil { opacity: 1; }
+#sky.night #cloudveil { filter: brightness(.35); }
+
+/* ---- focused title's backdrop, cross-faded over the sky ---- */
+#backdrop .bd { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: center 20% / cover no-repeat; opacity: 0; transition: opacity .8s var(--ease); }
+#backdrop .bd.on, #backdrop.has .scrim { opacity: 1; }
+#backdrop .scrim {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .8s var(--ease);
+  background:
+    linear-gradient(90deg, rgba(11, 14, 24, .85) 0, rgba(11, 14, 24, .35) 45%, rgba(11, 14, 24, 0) 70%),
+    linear-gradient(180deg, rgba(11, 14, 24, .45) 0, rgba(11, 14, 24, 0) 22%, rgba(11, 14, 24, 0) 34%, rgba(11, 14, 24, .92) 56%, var(--sill) 70%);
+}
+
+/* ---- clock and weather ---- */
+#top { position: absolute; top: 48px; left: var(--edge); right: var(--edge); display: flex; justify-content: space-between; align-items: flex-start; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
+#clockbox { transform-origin: 0 0; transition: transform 1.6s var(--ease); }
+#clock { font: 600 112px/1 var(--display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+#date { margin-top: 10px; font-size: 26px; font-weight: 600; color: var(--text); opacity: .85; }
+#weather { display: flex; align-items: center; margin-top: 10px; }
+#w-icon svg { display: block; width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#w-temp { margin-left: 16px; font: 500 64px/1 var(--display); }
+#w-text { margin-left: 20px; max-width: 360px; font-size: 22px; font-weight: 600; line-height: 1.3; opacity: .85; }
+
+/* ---- what's focused ---- */
+#info { position: absolute; left: var(--edge); top: 268px; width: 960px; text-shadow: 0 2px 14px rgba(0, 0, 0, .5); transition: opacity .4s var(--ease); }
+#info-title { font: 600 76px/1 var(--display); text-transform: uppercase; letter-spacing: .005em; }
+#info-meta { margin-top: 16px; font-size: 24px; font-weight: 700; color: var(--amber); }
+#info-desc { margin-top: 12px; max-width: 46ch; color: var(--text); opacity: .9; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+
+/* ---- rows ---- */
+#rows { position: absolute; left: 0; right: 0; top: 590px; transition: transform .45s var(--ease), opacity .6s var(--ease); }
+.row { margin-bottom: 30px; transition: opacity .35s var(--ease); }
+.row:not(.active) { opacity: .5; }
+.row.past { opacity: 0; }
+.row h2 { margin: 0 0 6px var(--edge); font-size: 26px; font-weight: 700; letter-spacing: .01em; }
+.track { display: flex; padding: 14px var(--edge) 18px; white-space: nowrap; transition: transform .35s var(--ease); }
+
+.card {
+  position: relative; flex: none; margin-right: 34px; border-radius: 14px; overflow: hidden; background: #1b2132;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.card .img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: center / cover no-repeat; }
+.card.wide { width: 400px; height: 225px; }
+.card.poster { width: 180px; height: 270px; }
+.card.app { width: 250px; height: 140px; background: var(--tile, #2a3147); }
+.card.app .img { background-size: 84px; background-position: center 30%; }
+.card.noimg .img { display: none; }
+.card.focus { transform: scale(1.06); box-shadow: 0 0 0 4px #fff, 0 22px 40px -12px rgba(0, 0, 0, .8); z-index: 1; }
+.track .card:first-child.focus { transform-origin: 0 50%; }
+
+.mono { position: absolute; top: 50%; left: 0; right: 0; margin-top: -48px; text-align: center; font: 600 72px/96px var(--display); color: rgba(255, 255, 255, .9); }
+.card.app .mono { top: 10px; margin: 0; font-size: 52px; line-height: 70px; }
+.card .img ~ .mono { display: none; }
+.card.noimg .mono { display: block; }
+
+.label { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 18px 16px; white-space: normal; background: linear-gradient(180deg, rgba(8, 10, 18, 0), rgba(8, 10, 18, .85)); }
+.label b { display: block; font-size: 24px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.label small { display: block; margin-top: 2px; font-size: 20px; font-weight: 600; color: #d3d8e6; }
+.card.app .label { padding: 0 14px 14px; background: none; text-align: center; }
+.card.app .label small { display: none; }
+.card.wide .bar { position: absolute; left: 18px; right: 18px; bottom: 10px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .28); z-index: 1; }
+.card.wide .bar span { display: block; height: 100%; border-radius: 2px; background: var(--amber); }
+.card.wide .bar ~ .label { padding-bottom: 24px; }
+.card.accent { background: var(--amber); }
+.card.accent .label { top: 0; padding: 0 28px; display: flex; flex-direction: column; justify-content: center; background: none; color: #24160a; }
+.card.accent .label small { color: #5a3a14; }
+.card.accent .mono { display: none; }
+
+/* ---- idle: the rows sink, the clock takes the sky ---- */
+body.idle #rows { transform: translateY(120px) !important; opacity: 0; }
+body.idle #info, body.idle #backdrop .bd, body.idle #backdrop .scrim { opacity: 0; }
+body.idle #clockbox { transform: translate(560px, 250px) scale(2.2); }
+
+/* ---- login code and toast ---- */
+#overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: rgba(6, 8, 14, .88); z-index: 5; }
+.panel { width: 980px; text-align: center; }
+.panel h2 { font: 600 64px/1.1 var(--display); text-transform: uppercase; }
+.panel p { margin-top: 22px; font-size: 30px; }
+.panel p b { color: var(--amber); }
+.panel .soft { color: var(--soft); font-size: 24px; }
+.code { margin-top: 36px; font: 600 150px/1 var(--display); letter-spacing: .18em; color: #fff; }
+#toast {
+  position: absolute; left: 50%; bottom: 56px; z-index: 6; padding: 16px 30px; border-radius: 12px; background: #f6f3ee; color: #14192a;
+  font-size: 24px; font-weight: 700; box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .7);
+  transform: translate(-50%, 30px); opacity: 0; transition: transform .35s var(--ease), opacity .35s var(--ease);
+}
+#toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { transition-duration: .01s !important; }
+}

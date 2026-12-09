@@ -1,0 +1,10 @@
+{
+  "name": "tv-home",
+  "version": "1.0.0",
+  "description": "A home screen for TizenBrew: continue watching from Stremio, popular titles, clock, weather and an app launcher.",
+  "packageType": "app",
+  "appName": "Home",
+  "appPath": "assets/index.html",
+  "keys": [],
+  "license": "MIT"
+}
