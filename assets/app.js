@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.5.0';
+  var VERSION = '1.5.1';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -218,7 +218,8 @@
   function perfLine() {
     var mem = window.performance && performance.memory ? ' · ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '';
     var p = function (ms) { return ms ? (ms / 1000).toFixed(1) + ' s' : '…'; };
-    return 'Home ' + VERSION + ' from ' + (window.HOME_SOURCE || 'local files') + ' · on screen in ' + p(perf.opened) +
+    var rl = store.get('returnlog', '');
+    return (rl ? 'Back to Home check: ' + rl + ' · ' : '') + 'Home ' + VERSION + ' from ' + (window.HOME_SOURCE || 'local files') + ' · on screen in ' + p(perf.opened) +
       ', everything loaded in ' + p(perf.ready) + (perf.fps ? ' · moving around ~' + perf.fps + ' fps, ' + perf.slow + '% slow frames' : '') + mem + iconNote;
   }
 
@@ -658,17 +659,29 @@
     var self = tizen.application.getCurrentApplication().appInfo.id;
     var before = null; // apps running once the opened one is up
     var t0 = Date.now();
+    var checks = 0;
+    // shortcut: a short log of what the check saw, shown at the bottom of All apps; remove once returning works
+    var note = function (msg) { store.set('returnlog', appId + ': ' + checks + ' checks, ' + msg + ' (' + new Date().toTimeString().slice(0, 8) + ')'); };
+    note('started');
     returnTimer = setInterval(function () {
-      if (before && !document.hidden) return clearInterval(returnTimer); // Home is on screen again anyway
+      checks++;
       tizen.application.getAppsContext(function (list) {
         var ids = list.map(function (c) { return c.appId; });
-        if (ids.indexOf(appId) >= 0) { if (!before) before = ids; return; }
-        if (!before) { if (Date.now() - t0 > 20000) clearInterval(returnTimer); return; } // it never came up
+        if (ids.indexOf(appId) >= 0) {
+          if (!before) { before = ids; note('app running, ' + ids.length + ' apps'); }
+          else if (checks % 10 === 0) note('app still running, hidden=' + document.hidden);
+          return;
+        }
+        if (!before) {
+          if (Date.now() - t0 > 20000) { clearInterval(returnTimer); note('app never seen among ' + ids.length + ' running: ' + ids.slice(0, 6).join(' ')); }
+          return;
+        }
         clearInterval(returnTimer);
         var opened = ids.filter(function (id) { return before.indexOf(id) < 0 && id !== self; });
-        if (opened.length) return; // you went to another app: stay out of the way
-        tizen.application.launch(self, function () {}, function () {});
-      }, function () { clearInterval(returnTimer); });
+        if (opened.length) return note('app closed, stayed away: new ' + opened.join(' '));
+        note('app closed, bringing Home back');
+        tizen.application.launch(self, function () { note('app closed, Home brought back'); }, function (e) { note('app closed, coming back failed: ' + (e && e.message)); });
+      }, function (e) { clearInterval(returnTimer); note('could not list running apps: ' + (e && e.message)); });
     }, 1500);
   }
 
