@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.5.2';
+  var VERSION = '1.5.3';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -660,39 +660,66 @@
 
   // Back to Home after an app closes. Samsung sends you to its own screen when an app exits, so Home
   // watches the app it opened and comes back once it has closed, unless another app was opened meanwhile.
-  var returnTimer;
+  // Back to Home after leaving an app opened from Home. Samsung keeps apps like Netflix running in the
+  // background when you exit them, so "closed" is not enough: Home also listens for the app leaving the
+  // screen (where this Tizen has that event) and comes back, unless another app you know took its place.
+  var returnTimer, returnListener = null, returnLater;
   function returnOn() { return store.get('return', true); }
+  function stopReturn() {
+    clearInterval(returnTimer); clearTimeout(returnLater);
+    if (returnListener !== null) { try { tizen.application.removeAppStatusChangeListener(returnListener); } catch (e) {} returnListener = null; }
+  }
   function watchReturn(appId) {
     if (!IS_APP || !returnOn()) return;
-    clearInterval(returnTimer);
-    var self = tizen.application.getCurrentApplication().appInfo.id;
-    var before = null; // apps running once the opened one is up
-    var t0 = Date.now();
-    var checks = 0;
-    // shortcut: a short log of what the check saw, shown at the bottom of All apps; remove once returning works
-    var note = function (msg) { store.set('returnlog', appId + ': ' + checks + ' checks, ' + msg + ' (' + new Date().toTimeString().slice(0, 8) + ')'); };
-    note('started');
+    stopReturn();
+    var A = tizen.application;
+    var self = A.getCurrentApplication().appInfo.id;
+    var t0 = Date.now(), prev = null, events = [];
+    var short = function (id) { return id.replace(/^(org\.tizen\.|com\.samsung\.tv\.)/, ''); };
+    // shortcut: a short log shown at the bottom of All apps; remove once returning works
+    var note = function (msg) {
+      events.push(Math.round((Date.now() - t0) / 1000) + 's ' + msg);
+      if (events.length > 7) events.shift();
+      store.set('returnlog', short(appId) + (A.addAppStatusChangeListener ? ' [events]' : ' [no events]') + ': ' + events.join(', '));
+    };
+    var known = function (id) { return id !== appId && id !== self && byKey['a:' + id]; };
+    var comeBack = function (why) {
+      stopReturn();
+      note(why + ', bringing Home back');
+      A.launch(self, function () {}, function (e) { note('coming back failed: ' + (e && e.message)); });
+    };
+    note('opened');
+    if (A.addAppStatusChangeListener) {
+      try {
+        returnListener = A.addAppStatusChangeListener(function (id, active) {
+          note((active ? '+' : '-') + short(id));
+          if (id === self && active) return stopReturn(); // Home is in front again
+          if (id === appId) {
+            clearTimeout(returnLater);
+            if (!active) returnLater = setTimeout(function () { comeBack('app left the screen'); }, 1200);
+          } else if (active && known(id)) { note('you opened ' + short(id) + ', staying away'); stopReturn(); }
+        });
+      } catch (e) { returnListener = null; note('event listener failed: ' + e.message); }
+    }
+    // also watch the running list: covers apps that really close, and logs what comes and goes
     returnTimer = setInterval(function () {
-      checks++;
-      tizen.application.getAppsContext(function (list) {
+      A.getAppsContext(function (list) {
         var ids = list.map(function (c) { return c.appId; });
-        if (ids.indexOf(appId) >= 0) {
-          if (!before) { before = ids; note('app running, ' + ids.length + ' apps'); }
-          else if (checks % 10 === 0) note('app still running, hidden=' + document.hidden);
-          return;
+        if (prev) {
+          var plus = ids.filter(function (id) { return prev.indexOf(id) < 0; });
+          var minus = prev.filter(function (id) { return ids.indexOf(id) < 0; });
+          if (plus.length || minus.length) note(plus.map(function (id) { return 'up ' + short(id); }).concat(minus.map(function (id) { return 'gone ' + short(id); })).join(' '));
+          if (minus.indexOf(appId) >= 0) {
+            if (plus.some(known)) { note('staying away'); return stopReturn(); }
+            return comeBack('app closed');
+          }
         }
-        if (!before) {
-          if (Date.now() - t0 > 20000) { clearInterval(returnTimer); note('app never seen among ' + ids.length + ' running: ' + ids.slice(0, 6).join(' ')); }
-          return;
-        }
-        clearInterval(returnTimer);
-        var opened = ids.filter(function (id) { return before.indexOf(id) < 0 && id !== self; });
-        if (opened.length) return note('app closed, stayed away: new ' + opened.join(' '));
-        note('app closed, bringing Home back');
-        tizen.application.launch(self, function () { note('app closed, Home brought back'); }, function (e) { note('app closed, coming back failed: ' + (e && e.message)); });
-      }, function (e) { clearInterval(returnTimer); note('could not list running apps: ' + (e && e.message)); });
+        prev = ids;
+        if (Date.now() - t0 > 4 * 3600000) stopReturn(); // nobody is still in that app after 4 hours
+      }, function (e) { stopReturn(); note('could not list running apps: ' + (e && e.message)); });
     }, 1500);
   }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) stopReturn(); });
 
   function launchApp(id, name) {
     if (DEMO) return toast('Opening ' + name);
