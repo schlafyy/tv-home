@@ -8,19 +8,20 @@ A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/re
 - A sky that follows the time of day and the weather; the focused title's backdrop fills the screen
 - App launcher: your TizenBrew modules and installed Samsung apps
 
-## Install as the TV's home screen (recommended)
+## Install as an app (recommended)
 
-The installed app opens when the TV starts and comes back after the Home button: a background
-watcher checks the TV's app status and reopens Home when Samsung's home screen takes over.
+The installed app opens when the TV starts or wakes from standby, and leaving an app with Back
+returns to it. The Home button stays Samsung's: on 2019 TVs it opens Samsung's ribbon over the
+current app without telling apps anything (measured on a UE49RU7379), so it cannot be taken over
+safely. Put Home first in Samsung's ribbon so Home, OK reaches it.
 
 1. TV: Developer mode on, Host PC IP = your PC's IP.
-2. PC: run the TizenBrew Installer, connect to the TV, Install from GitHub → `schlafyy/tv-home`.
+2. PC: `sh build-wgt.sh && node tizen/install.js <TV IP>` (or TizenBrew Installer → Install from GitHub → `schlafyy/tv-home`).
 3. TV: set Host PC IP back to `127.0.0.1` (TizenBrew needs that).
 
-To reach Samsung's home screen, pick the "Samsung Home" tile (or press Home three times quickly);
-the watcher waits until Home is opened again. Watcher status: `http://<TV IP>:47791/status`.
-
-Build the package yourself: `sh build-wgt.sh` (needs [tizen.js](https://github.com/reisxd/tizen.js) and an author certificate).
+Signing needs an author certificate: `node tizen/make-cert.js author.p12 <password> "<name>"`
+(after `tizenjs create-tizen-cert` once to fetch Tizen's CA files). Keep it: updates must use the
+same certificate. Helper log: `http://<TV IP>:47791/status`.
 
 ## Install as a TizenBrew module
 
@@ -33,7 +34,6 @@ Remote: arrows to move, OK to open, Back closes the Stremio login code.
 
 - Posters open Stremio Kai at its home page; Kai cannot be opened at a specific title.
 - As a module, leaving an app exits TizenBrew; the installed app does not have this problem.
-- YouTube-style apps that never report themselves visible may leave the TV on Samsung's home; press Back or open Home from the app row.
 
 ## Preview
 

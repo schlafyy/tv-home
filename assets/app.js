@@ -257,7 +257,7 @@
 
   // ---------- TizenBrew modules and Samsung apps ----------
   // Two ways to run: as a TizenBrew module (inside TizenBrew), or as the installed Home app
-  // (tizen/config.xml) whose watcher service brings it back after the Home button.
+  // (tizen/config.xml) whose helper service opens it when the TV starts or wakes.
   var IS_APP = (function () {
     try { return /^TvHomeSky1\./.test(tizen.application.getCurrentApplication().appInfo.id); } catch (e) { return false; }
   }());
@@ -279,8 +279,8 @@
       if (ok) return;
       try {
         tizen.application.launchAppControl(new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/service'),
-          'TvHomeSky1.Watcher', function () {}, function (e) { toast('Home button helper did not start: ' + e.message); });
-      } catch (e) { toast('Home button helper did not start.'); }
+          'TvHomeSky1.Watcher', function () {}, function (e) { toast('Start-up helper did not start: ' + e.message); });
+      } catch (e) { toast('Start-up helper did not start.'); }
     });
   }
 
@@ -324,18 +324,10 @@
       var cut = m.fullName.indexOf('/');
       data = [new tizen.ApplicationControlData('module', [JSON.stringify({ moduleType: m.fullName.slice(0, cut), moduleName: m.fullName.slice(cut + 1), args: '' })])];
     }
-    watcher('/watch?id=' + encodeURIComponent(TIZENBREW_ID)).then(function () {
-      try {
-        tizen.application.launchAppControl(new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view', null, null, null, data),
-          TIZENBREW_ID, function () {}, function () { toast('TizenBrew could not be opened.'); });
-      } catch (e) { toast('TizenBrew could not be opened.'); }
-    });
-  }
-
-  function samsungHome() {
-    watcher('/leave').then(function () {
-      try { tizen.application.getCurrentApplication().hide(); } catch (e) { toast('Press Home on the remote.'); }
-    });
+    try {
+      tizen.application.launchAppControl(new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view', null, null, null, data),
+        TIZENBREW_ID, function () {}, function () { toast('TizenBrew could not be opened.'); });
+    } catch (e) { toast('TizenBrew could not be opened.'); }
   }
 
   function stremioModule() {
@@ -349,13 +341,11 @@
 
   function launchApp(id, name) {
     if (DEMO) return toast('Opening ' + name);
-    watcher('/watch?id=' + encodeURIComponent(id)).then(function () {
-      try {
-        tizen.application.launch(id, null, function () { toast(name + ' could not be opened.'); });
-      } catch (e) {
-        toast(name + ' could not be opened.');
-      }
-    });
+    try {
+      tizen.application.launch(id, null, function () { toast(name + ' could not be opened.'); });
+    } catch (e) {
+      toast(name + ' could not be opened.');
+    }
   }
 
   var MODULE_COLORS = ['#7b5cff', '#ff3b3b', '#1db954', '#f5a623', '#00a8e1'];
@@ -365,7 +355,6 @@
     });
     var extra = IS_APP || DEMO ? [
       { title: 'TizenBrew', sub: 'App', meta: '', color: '#3a4366', action: function () { if (DEMO) toast('Opening TizenBrew'); else openInTizenBrew(null); } },
-      { title: 'Samsung Home', sub: 'App', meta: 'Home button brings this screen back', color: '#2b3350', action: function () { if (DEMO) toast('Opening Samsung Home'); else samsungHome(); } },
     ] : [];
     var finish = function (native) {
       appsBuilt = true;
@@ -379,8 +368,6 @@
     if (!window.tizen || !tizen.application) return finish([]);
     tizen.application.getAppsInfo(function (list) {
       var own = tizen.application.getCurrentApplication().appInfo.id;
-      // the watcher checks every installed app to tell Samsung's home apart from another app
-      watcher('/apps?ids=' + list.map(function (a) { return encodeURIComponent(a.id); }).join(','));
       var apps = list.filter(function (a) { return a.show !== false && a.id !== own && a.id !== TIZENBREW_ID && a.name; });
       apps.sort(function (a, b) {
         var fa = FAVOURITE_APPS.indexOf(a.name), fb = FAVOURITE_APPS.indexOf(b.name);
@@ -492,11 +479,9 @@
   startWatcher();
   connectTizenBrew();
   loadLibrary();
-  // Back on the home screen comes back here: tell the watcher, and refresh what is in progress.
+  // Coming back to Home (Back from an app): refresh what is in progress.
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) return;
-    watcher('/home');
-    if (!DEMO) loadLibrary();
+    if (!document.hidden && !DEMO) loadLibrary();
   });
   loadCatalog('movie', rows[2]);
   loadCatalog('series', rows[3]);
