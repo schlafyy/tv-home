@@ -9,7 +9,9 @@ A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/re
 - A sky that follows the time of day and the weather; the focused title's backdrop fills the screen
 - App launcher: your TizenBrew modules and installed Samsung apps. Hold OK on a tile to move or remove it;
   All apps (end of the row) lists everything, hold OK there to add an app to the row
-- After 3 minutes without a key press: a big clock over a slow slideshow of film backdrops
+- After 3 minutes without a key press: a big clock over a slow slideshow. Settings (end of the Apps row)
+  chooses photos of Japan and big cities (Wikimedia Commons featured pictures, credited on screen),
+  backdrops of your shows and films, or both
 
 ## Install as an app (recommended)
 
@@ -44,4 +46,4 @@ Remote: arrows to move, OK to open, hold OK to edit an app tile, Back closes pan
 
 ## Preview
 
-Open `assets/index.html?demo` in a browser at 1920x1080. Extra demo switches: `hour=13`, `row=1`, `idle`, `wcode=61`, `all` (All apps), `menu` (tile menu).
+Open `assets/index.html?demo` in a browser at 1920x1080. Extra demo switches: `hour=13`, `row=1`, `idle`, `wcode=61`, `all` (All apps), `menu` (tile menu), `settings`, `idlemode=photos|shows|both`.

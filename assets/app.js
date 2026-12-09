@@ -17,6 +17,96 @@
   // Installed Samsung apps with these names come first in the default Apps row.
   var FAVOURITE_APPS = ['Netflix', 'YouTube', 'Prime Video', 'Disney+', 'HBO Max', 'Max', 'SkyShowtime', 'Spotify', 'Apple TV'];
   var DEFAULT_PINNED = 10;
+  // Idle-screen photos from Wikimedia Commons featured pictures: [1920px image, place, photographer].
+  var PHOTOS = [
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Colorful_neon_street_signs_in_Kabukich%C5%8D%2C_Shinjuku%2C_Tokyo.jpg/1920px-Colorful_neon_street_signs_in_Kabukich%C5%8D%2C_Shinjuku%2C_Tokyo.jpg", "Kabukichō, Shinjuku, Tokyo", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Illuminated_facade_of_a_restaurant_serving_traditional_food_with_fresh_vegetables_in_Chiyoda%2C_Tokyo.jpg/1920px-Illuminated_facade_of_a_restaurant_serving_traditional_food_with_fresh_vegetables_in_Chiyoda%2C_Tokyo.jpg", "Restaurant front, Tokyo", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Illuminated_street_corner_at_blue_hour_-_facade_of_the_building_Fujiya_in_Ginza_Chuo-ku_Tokyo_Japan.jpg/1920px-Illuminated_street_corner_at_blue_hour_-_facade_of_the_building_Fujiya_in_Ginza_Chuo-ku_Tokyo_Japan.jpg", "Street corner at blue hour, Tokyo", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Shinjuku_Gyoen_National_Garden_and_NTT_DoCoMo_Yoyogi_Building%2C_Tokyo%2C_Japan.jpg/1920px-Shinjuku_Gyoen_National_Garden_and_NTT_DoCoMo_Yoyogi_Building%2C_Tokyo%2C_Japan.jpg", "Shinjuku Gyoen, Tokyo", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Tokyo_Metro_and_JR_East_at_Ochanomizu%2C_Tokyo.jpg/1920px-Tokyo_Metro_and_JR_East_at_Ochanomizu%2C_Tokyo.jpg", "Ochanomizu, Tokyo", "David Gubler"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Wooden_footbridge_in_Shinjuku_Gyoen_National_Garden%2C_Tokyo%2C_Japan%2C_a_sunny_day_with_blue_sky.jpg/1920px-Wooden_footbridge_in_Shinjuku_Gyoen_National_Garden%2C_Tokyo%2C_Japan%2C_a_sunny_day_with_blue_sky.jpg", "Shinjuku Gyoen, Tokyo", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/X-shaped_pedestrian_Sakura_bridge_over_Sumida_river%2C_linking_Tait%C5%8D_and_Sumida_wards%2C_view_from_Tokyo_Skytree%2C_Japan.jpg/1920px-X-shaped_pedestrian_Sakura_bridge_over_Sumida_river%2C_linking_Tait%C5%8D_and_Sumida_wards%2C_view_from_Tokyo_Skytree%2C_Japan.jpg", "Sakura Bridge over the Sumida, Tokyo", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Bamboo_Forest%2C_Arashiyama%2C_Kyoto%2C_Japan.jpg/1920px-Bamboo_Forest%2C_Arashiyama%2C_Kyoto%2C_Japan.jpg", "Bamboo forest, Arashiyama, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Dry-sand_Zen_garden_made_of_beige_stripes_a_sunny_day_at_Higashiyama_Jisho-ji_Buddhist_temple_Ginkaku-ji_Kyoto_Japan.jpg/1920px-Dry-sand_Zen_garden_made_of_beige_stripes_a_sunny_day_at_Higashiyama_Jisho-ji_Buddhist_temple_Ginkaku-ji_Kyoto_Japan.jpg", "Zen garden, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Founder%27s_Hall_gate_of_Higashi-Honganji_Temple%2C_with_water_reflection%2C_Kyoto%2C_Japan.jpg/1920px-Founder%27s_Hall_gate_of_Higashi-Honganji_Temple%2C_with_water_reflection%2C_Kyoto%2C_Japan.jpg", "Higashi-Honganji, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Kimono_Forest_at_night%2C_Arashiyama_Station%2C_Arashiyama%2C_Kyoto%2C_Japan.jpg/1920px-Kimono_Forest_at_night%2C_Arashiyama_Station%2C_Arashiyama%2C_Kyoto%2C_Japan.jpg", "Kimono Forest, Arashiyama, Kyoto", "Yasumichi Morita Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Ninna-ji%27s_Golden_Hall%2C_front_view_of_the_Shingon_Buddhist_temple%2C_Uky%C5%8D-ku%2C_Kyoto%2C_Japan.jpg/1920px-Ninna-ji%27s_Golden_Hall%2C_front_view_of_the_Shingon_Buddhist_temple%2C_Uky%C5%8D-ku%2C_Kyoto%2C_Japan.jpg", "Ninna-ji, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Pedestrian_road_with_pavements_and_paper_umbrellas%2C_Higashiyama-ku%2C_Kyoto%2C_Japan%2C_early_morning.jpg/1920px-Pedestrian_road_with_pavements_and_paper_umbrellas%2C_Higashiyama-ku%2C_Kyoto%2C_Japan%2C_early_morning.jpg", "Old street, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Sunlight_through_clouds_and_view_of_Ginkaku-ji_Temple_from_above%2C_Kyoto%2C_Japan.jpg/1920px-Sunlight_through_clouds_and_view_of_Ginkaku-ji_Temple_from_above%2C_Kyoto%2C_Japan.jpg", "Ginkaku-ji, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Togetsu-kyo_bridge_at_dusk%2C_Kyoto%2C_Japan.jpg/1920px-Togetsu-kyo_bridge_at_dusk%2C_Kyoto%2C_Japan.jpg", "Togetsu-kyō Bridge at dusk, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Togetsu-ky%C5%8D_bridge_at_golden_hour%2C_Kyoto%2C_Japan.jpg/1920px-Togetsu-ky%C5%8D_bridge_at_golden_hour%2C_Kyoto%2C_Japan.jpg", "Togetsu-kyō Bridge at golden hour, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Water_reflection_of_Kinkaku-ji_Temple_a_sunny_day%2C_Kyoto%2C_Japan.jpg/1920px-Water_reflection_of_Kinkaku-ji_Temple_a_sunny_day%2C_Kyoto%2C_Japan.jpg", "Kinkaku-ji, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Wooden_and_bamboo_facades_of_dwellings_with_sudare_in_a_cobbled_street_of_Gion%2C_perspective_effect_with_vanishing_point%2C_Kyoto%2C_Japan.jpg/1920px-Wooden_and_bamboo_facades_of_dwellings_with_sudare_in_a_cobbled_street_of_Gion%2C_perspective_effect_with_vanishing_point%2C_Kyoto%2C_Japan.jpg", "Old wooden houses, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29%2C_Kyoto%2C_Japan.jpg/1920px-Yasaka-dori_early_morning_with_street_lanterns_and_the_Tower_of_Yasaka_%28Hokan-ji_Temple%29%2C_Kyoto%2C_Japan.jpg", "Yasaka-dōri, Kyoto", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Japanese_garden_at_Daisen_Park_in_Sakai%2C_October_2018_-_662.jpg/1920px-Japanese_garden_at_Daisen_Park_in_Sakai%2C_October_2018_-_662.jpg", "Japanese garden, Daisen Park, Sakai", "Laitche"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Japanese_garden_scenery_at_Expo%E2%80%9970_Commemorative_Park_in_Osaka%2C_November_2017_-_146.jpg/1920px-Japanese_garden_scenery_at_Expo%E2%80%9970_Commemorative_Park_in_Osaka%2C_November_2017_-_146.jpg", "Japanese garden, Expo '70 Park, Osaka", "Laitche"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Osaka_Castle_Outer_Moat_and_Osaka_Business_Park%2C_November_2016.jpg/1920px-Osaka_Castle_Outer_Moat_and_Osaka_Business_Park%2C_November_2016.jpg", "Osaka Castle moat", "Martin Falbisoner"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Umeda_Sky_Building%2C_Osaka%2C_November_2016_-01.jpg/1920px-Umeda_Sky_Building%2C_Osaka%2C_November_2016_-01.jpg", "Umeda Sky Building, Osaka", "Martin Falbisoner"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/205kei_train_in_JR_Nikko_line_02.JPG/1920px-205kei_train_in_JR_Nikko_line_02.JPG", "JR Nikkō Line, Tochigi", "Fortew F"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Himeji_Castle%2C_November_2016_-02.jpg/1920px-Himeji_Castle%2C_November_2016_-02.jpg", "Himeji Castle", "Martin Falbisoner"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Imagoura_Kasumi_Coast04bs4440.jpg/1920px-Imagoura_Kasumi_Coast04bs4440.jpg", "Kasumi coast, Hyōgo", "663highland"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Kiyomizu-dera%2C_Kyoto%2C_November_2016_-01.jpg/1920px-Kiyomizu-dera%2C_Kyoto%2C_November_2016_-01.jpg", "Kiyomizu-dera, Kyoto", "Martin Falbisoner"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Mount_Fuji_at_sunset%2C_March_2025.jpg/1920px-Mount_Fuji_at_sunset%2C_March_2025.jpg", "Mount Fuji at sunset", "Romain Guy"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Nagoya_Castle%28Larger%29.jpg/1920px-Nagoya_Castle%28Larger%29.jpg", "Nagoya Castle", "Base64"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Naha_Okinawa_Japan_Shuri-Castle-02.jpg/1920px-Naha_Okinawa_Japan_Shuri-Castle-02.jpg", "Shuri Castle, Okinawa", "CEphoto"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Night_view_of_Rokk%C5%8D_Island_and_Higashinada-ku%2C_Kobe%2C_Japan.jpg/1920px-Night_view_of_Rokk%C5%8D_Island_and_Higashinada-ku%2C_Kobe%2C_Japan.jpg", "Kobe at night", "Laitr Keiows"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Ninomaru_Palace%2C_November_2016.jpg/1920px-Ninomaru_Palace%2C_November_2016.jpg", "Ninomaru Palace, Kyoto", "Martin Falbisoner"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Shirakawago.jpg/1920px-Shirakawago.jpg", "Shirakawa-gō", "Jordy Meow"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida%2C_Yamanashi%2C_Japan%2C_2024_May_-_2.jpg/1920px-View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida%2C_Yamanashi%2C_Japan%2C_2024_May_-_2.jpg", "Mount Fuji from Arakurayama Sengen Park", "Ximonic"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Canary_Wharf_from_Limehouse_London_June_2016_HDR.jpg/1920px-Canary_Wharf_from_Limehouse_London_June_2016_HDR.jpg", "Canary Wharf, London", "King of Hearts"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Frankfurt_Skyline_2022_bei_Nacht.jpg/1920px-Frankfurt_Skyline_2022_bei_Nacht.jpg", "Frankfurt at night", "Jörg Braukmann"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Lower_Manhattan_from_Jersey_City_November_2016_002.jpg/1920px-Lower_Manhattan_from_Jersey_City_November_2016_002.jpg", "Lower Manhattan from Jersey City", "King of Hearts"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Lower_Manhattan_from_Jersey_City_September_2020_panorama.jpg/1920px-Lower_Manhattan_from_Jersey_City_September_2020_panorama.jpg", "Lower Manhattan from Jersey City", "King of Hearts"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Perth_%28AU%29%2C_Elizabeth_Quay_Bridge_--_2019_--_0346-8_%28crop_2%29.jpg/1920px-Perth_%28AU%29%2C_Elizabeth_Quay_Bridge_--_2019_--_0346-8_%28crop_2%29.jpg", "Elizabeth Quay Bridge, Perth", "Dietmar Rabich"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Pudong_Shanghai_November_2017_HDR_panorama.jpg/1920px-Pudong_Shanghai_November_2017_HDR_panorama.jpg", "Pudong at night, Shanghai", "King of Hearts"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Pudong_Shanghai_November_2017_panorama.jpg/1920px-Pudong_Shanghai_November_2017_panorama.jpg", "Pudong, Shanghai", "King of Hearts"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Seattle_from_Space_Needle_June_2018_010.jpg/1920px-Seattle_from_Space_Needle_June_2018_010.jpg", "Seattle from the Space Needle", "King of Hearts"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Skyline_de_Chicago_desde_el_centro%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_06.jpg/1920px-Skyline_de_Chicago_desde_el_centro%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_06.jpg", "Chicago", "Diego Delso"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge_in_the_evening.jpg/1920px-Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge_in_the_evening.jpg", "Marina Bay, Singapore", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge.jpg/1920px-Skyline_of_the_Central_Business_District_of_Singapore_with_Esplanade_Bridge.jpg", "Marina Bay at night, Singapore", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Skylines_of_the_Central_Business_District%2C_Singapore_at_dusk.jpg/1920px-Skylines_of_the_Central_Business_District%2C_Singapore_at_dusk.jpg", "Marina Bay, Singapore", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Toronto_-_ON_-_Skyline10.jpg/1920px-Toronto_-_ON_-_Skyline10.jpg", "Toronto", "Taxiarchos228"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Vista_de_Seattle%2C_Washington%2C_Estados_Unidos%2C_2017-09-02%2C_DD_07-08_HDR.jpg/1920px-Vista_de_Seattle%2C_Washington%2C_Estados_Unidos%2C_2017-09-02%2C_DD_07-08_HDR.jpg", "Seattle at night", "Diego Delso"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/13-08-09-peak-by-RalfR-04.jpg/1920px-13-08-09-peak-by-RalfR-04.jpg", "Hong Kong from Victoria Peak", "Ralf Roletschek"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Duck_ling_ship_hong_kong.jpg/1920px-Duck_ling_ship_hong_kong.jpg", "Junk on Victoria Harbour, Hong Kong", "Arne Müseler"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/International_Commerce_Centre_on_Victoria_Harbour.jpg/1920px-International_Commerce_Centre_on_Victoria_Harbour.jpg", "Victoria Harbour, Hong Kong", "Wilfredo Rodríguez"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Vista_del_Puerto_de_Victoria_desde_Sky100%2C_Hong_Kong%2C_2013-08-09%2C_DD_10.JPG/1920px-Vista_del_Puerto_de_Victoria_desde_Sky100%2C_Hong_Kong%2C_2013-08-09%2C_DD_10.JPG", "Victoria Harbour from Sky100, Hong Kong", "Diego Delso"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Wan_Chai.jpg/1920px-Wan_Chai.jpg", "Wan Chai, Hong Kong", "Base64"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/1_singapore_national_day_parade_2011_fireworks.jpg/1920px-1_singapore_national_day_parade_2011_fireworks.jpg", "Fireworks over Marina Bay, Singapore", "chensiyuan"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Aerial_photographs_of_The_Fullerton_Hotel_of_Singapore_at_night.jpg/1920px-Aerial_photographs_of_The_Fullerton_Hotel_of_Singapore_at_night.jpg", "The Fullerton Hotel, Singapore", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/ArtScience_Museum%2C_Marina_Bay_Sands%2C_Singapore.jpg/1920px-ArtScience_Museum%2C_Marina_Bay_Sands%2C_Singapore.jpg", "ArtScience Museum, Singapore", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/At_Jewel_Changi%2C_Singapore_2023_36.jpg/1920px-At_Jewel_Changi%2C_Singapore_2023_36.jpg", "Jewel Changi, Singapore", "Mike Peel"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Boat_passing_under_Elgin_Bridge_during_blue_hour_%282023%29-L1003785.jpg/1920px-Boat_passing_under_Elgin_Bridge_during_blue_hour_%282023%29-L1003785.jpg", "Elgin Bridge, Singapore", "Frank Schulenburg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Esplanade_Theatres_on_the_Bay_Singapore_at_blue_hour.jpg/1920px-Esplanade_Theatres_on_the_Bay_Singapore_at_blue_hour.jpg", "Esplanade, Singapore", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Marina_Bay_Sands_and_illuminated_polyhedral_building_Louis_Vuitton_over_the_water_at_blue_hour_with_pink_clouds_in_Singapore.jpg/1920px-Marina_Bay_Sands_and_illuminated_polyhedral_building_Louis_Vuitton_over_the_water_at_blue_hour_with_pink_clouds_in_Singapore.jpg", "Marina Bay Sands, Singapore", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Puente_Helix%2C_Marina_Bay%2C_Singapur%2C_2023-08-16%2C_DD_144-146_HDR.jpg/1920px-Puente_Helix%2C_Marina_Bay%2C_Singapur%2C_2023-08-16%2C_DD_144-146_HDR.jpg", "Helix Bridge, Singapore", "Diego Delso"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Puente_Helix%2C_museo_ArtScience_y_hotel_Marina_Bay_Sands%2C_Marina_Bay%2C_Singapur%2C_2023-08-17%2C_DD_67-69_HDR.jpg/1920px-Puente_Helix%2C_museo_ArtScience_y_hotel_Marina_Bay_Sands%2C_Marina_Bay%2C_Singapur%2C_2023-08-17%2C_DD_67-69_HDR.jpg", "Helix Bridge, Singapore", "Diego Delso"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore1.jpg/1920px-Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore1.jpg", "Supertree Grove, Singapore", "Mustang Joe"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/2024-11-17-Lower_Manhattan-0593.jpg/1920px-2024-11-17-Lower_Manhattan-0593.jpg", "Lower Manhattan, New York", "Superbass"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/2024-11-18-Queensboro_Bridge-0601.jpg/1920px-2024-11-18-Queensboro_Bridge-0601.jpg", "Queensboro Bridge, New York", "Superbass"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/2024-11-19-Central_Park-0669.jpg/1920px-2024-11-19-Central_Park-0669.jpg", "Central Park, New York", "Superbass"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Brooklyn_Bridge_August_2017.jpg/1920px-Brooklyn_Bridge_August_2017.jpg", "Brooklyn Bridge, New York", "Arild Vågen"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Brooklyn_Diner%2C_New_York_City_%282024%29-L1006207.jpg/1920px-Brooklyn_Diner%2C_New_York_City_%282024%29-L1006207.jpg", "Brooklyn Diner, New York", "Frank Schulenburg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Midtown_Manhattan_from_Weehawken_September_2021_HDR.jpg/1920px-Midtown_Manhattan_from_Weehawken_September_2021_HDR.jpg", "Midtown Manhattan from Weehawken", "King of Hearts"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Motorcyclist_in_Midtown_Manhattan-L1002704.jpg/1920px-Motorcyclist_in_Midtown_Manhattan-L1002704.jpg", "Midtown Manhattan, New York", "Frank Schulenburg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Queensboro_Bridge_New_York_October_2016_003.jpg/1920px-Queensboro_Bridge_New_York_October_2016_003.jpg", "Queensboro Bridge at dusk, New York", "King of Hearts"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/WTC_Transportation_Hub_August_2017_01.jpg/1920px-WTC_Transportation_Hub_August_2017_01.jpg", "The Oculus, New York", "Arild Vågen"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Bukchon-ro_11-gil_street_with_hanok_houses_at_blue_hour_in_Bukchon_Hanok_Village_Seoul.jpg/1920px-Bukchon-ro_11-gil_street_with_hanok_houses_at_blue_hour_in_Bukchon_Hanok_Village_Seoul.jpg", "Bukchon, Seoul", "Basile Morin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Gyeonghoeru_%28Royal_Banquet_Hall%29_at_Gyeongbokgung_Palace%2C_Seoul.jpg/1920px-Gyeonghoeru_%28Royal_Banquet_Hall%29_at_Gyeongbokgung_Palace%2C_Seoul.jpg", "Gyeongbokgung, Seoul", "Frank Schulenburg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/CTA_Night.jpg/1920px-CTA_Night.jpg", "The L at night, Chicago", "Daniel Schwen"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Grant_Park%2C_Chicago%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_03.jpg/1920px-Grant_Park%2C_Chicago%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_03.jpg", "Grant Park, Chicago", "Diego Delso"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Jay_Pritzker_Pavilion%2C_Chicago%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_08.jpg/1920px-Jay_Pritzker_Pavilion%2C_Chicago%2C_Illinois%2C_Estados_Unidos%2C_2012-10-20%2C_DD_08.jpg", "Pritzker Pavilion, Chicago", "Diego Delso"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Admiralty_Arch_at_Dusk%2C_London%2C_UK_-_Diliff.jpg/1920px-Admiralty_Arch_at_Dusk%2C_London%2C_UK_-_Diliff.jpg", "Admiralty Arch, London", "Diliff"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Albert_Bridge_at_night%2C_London%2C_UK_-_Diliff.jpg/1920px-Albert_Bridge_at_night%2C_London%2C_UK_-_Diliff.jpg", "Albert Bridge, London", "Diliff"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Ayuntamiento_y_Shard%2C_Londres%2C_Inglaterra%2C_2014-08-11%2C_DD_076.JPG/1920px-Ayuntamiento_y_Shard%2C_Londres%2C_Inglaterra%2C_2014-08-11%2C_DD_076.JPG", "The Shard and City Hall, London", "Diego Delso"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/City_of_London_skyline_from_London_City_Hall_-_Oct_2008_-_Aligned.jpg/1920px-City_of_London_skyline_from_London_City_Hall_-_Oct_2008_-_Aligned.jpg", "City of London from the Thames", "David Iliff"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Hammersmith_Bridge_1%2C_London%2C_UK_-_April_2012.jpg/1920px-Hammersmith_Bridge_1%2C_London%2C_UK_-_April_2012.jpg", "Hammersmith Bridge, London", "Diliff"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/HMS_Belfast_with_rainbow.jpg/1920px-HMS_Belfast_with_rainbow.jpg", "HMS Belfast and Tower Bridge, London", "Dmitry A. Mottl"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/London_Skyline_from_Waterloo_Bridge%2C_London%2C_UK_-_Diliff.jpg/1920px-London_Skyline_from_Waterloo_Bridge%2C_London%2C_UK_-_Diliff.jpg", "The Thames from Waterloo Bridge, London", "Diliff"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/More_London_Office_Development_at_Dusk%2C_London%2C_UK_-_Diliff.jpg/1920px-More_London_Office_Development_at_Dusk%2C_London%2C_UK_-_Diliff.jpg", "More London at dusk", "Diliff"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Palace_of_Westminster_from_the_dome_on_Methodist_Central_Hall.jpg/1920px-Palace_of_Westminster_from_the_dome_on_Methodist_Central_Hall.jpg", "Westminster, London", "Colin"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Super_moon_over_City_of_London_from_Tate_Modern_2018-01-31_4.jpg/1920px-Super_moon_over_City_of_London_from_Tate_Modern_2018-01-31_4.jpg", "Supermoon over the City of London", "Colin"]
+  ];
   // Tile colour for an app whose icon cannot be read.
   var BRAND = { 'Netflix': '#e50914', 'YouTube': '#ff0033', 'Prime Video': '#00a8e1', 'Disney+': '#113ccf', 'HBO Max': '#5822b4', 'Max': '#002be7',
     'SkyShowtime': '#2d1e6b', 'Spotify': '#1db954', 'Apple TV': '#333a4d', 'Twitch': '#9146ff', 'Plex': '#e5a00d', 'Samsung TV Plus': '#1f6feb' };
@@ -228,7 +318,7 @@
       case KEY.ENTER: {
         var it = current();
         if (!it) return;
-        if (long && it.key && it.key !== 'all') return appMenu(it);
+        if (long && byKey[it.key]) return appMenu(it);
         if (it.action) it.action();
       }
     }
@@ -275,11 +365,22 @@
   }
   function sleep() {
     if (overlay) return wake();
+    clearInterval(slideTimer);
     document.body.classList.add('idle');
     slide();
-    slideTimer = setInterval(slide, 15000);
+    slideTimer = setInterval(slide, 20000);
   }
-  function slide() {
+  // Photos are dealt from a shuffled deck so none repeats until all have been shown.
+  var deck = [];
+  function nextPhoto() {
+    if (!deck.length) {
+      deck = PHOTOS.slice();
+      for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
+    }
+    var p = deck.pop();
+    return { src: p[0], cap: p[1] + ' · Photo: ' + p[2] + ', Wikimedia Commons' };
+  }
+  function nextShow() {
     var seen = {};
     var pool = [];
     rows.forEach(function (r) {
@@ -287,10 +388,16 @@
         if (it.backdrop && !seen[it.backdrop] && it.backdrop !== lastSlide) { seen[it.backdrop] = 1; pool.push(it); }
       });
     });
-    if (!pool.length) return;
+    if (!pool.length) return null;
     var it = pool[Math.floor(Math.random() * pool.length)];
-    lastSlide = it.backdrop;
-    setBackdrop(it.backdrop, function () { if (isIdle()) $('#idle-cap').textContent = it.title; });
+    return { src: it.backdrop, cap: it.title };
+  }
+  function slide() {
+    var mode = idleMode();
+    var pick = mode === 'shows' || (mode === 'both' && Math.random() < 0.5) ? nextShow() || nextPhoto() : nextPhoto();
+    lastSlide = pick.src;
+    document.body.classList.toggle('photo', pick.cap.indexOf('Photo:') > 0);
+    setBackdrop(pick.src, function () { if (isIdle()) $('#idle-cap').textContent = pick.cap; });
   }
 
   // ---------- clock and sky ----------
@@ -530,19 +637,18 @@
       it.moving = moving === k;
       return it;
     }).concat([{ key: 'all', title: 'All apps', sub: allApps.length + ' apps', meta: 'Every app on the TV, and pin the ones you use',
-      color: '#262d44', glyph: '<svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>', action: showAllApps }]);
+      color: '#262d44', glyph: '<svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>', action: showAllApps },
+      { key: 'settings', title: 'Settings', sub: 'Idle screen', meta: 'Choose what the idle screen shows', color: '#262d44',
+        glyph: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>', action: showSettings }]);
     render();
   }
 
-  function appMenu(it) {
-    var keys = pinned();
-    var isPinned = keys.indexOf(it.key) >= 0;
-    var options = isPinned ? [['Move', function () { startMove(it.key); }], ['Remove from Apps', function () { unpin(it.key); }], ['Cancel', null]]
-      : [['Add to Apps', function () { pin(it.key); }], ['Cancel', null]];
-    var sel = 0;
+  // A small list panel: options are [label, function or null]; mark is the index shown as chosen.
+  function menu(title, options, mark) {
+    var sel = mark || 0;
     var draw = function () {
-      openOverlay('<div class="panel menu"><h2>' + esc(it.title) + '</h2><ul>' + options.map(function (o, i) {
-        return '<li' + (i === sel ? ' class="on"' : '') + '>' + esc(o[0]) + '</li>';
+      openOverlay('<div class="panel menu"><h2>' + esc(title) + '</h2><ul>' + options.map(function (o, i) {
+        return '<li class="' + (i === sel ? 'on' : '') + (i === mark ? ' mark' : '') + '">' + esc(o[0]) + '</li>';
       }).join('') + '</ul></div>', function (code) {
         if (code === KEY.UP) { sel = Math.max(0, sel - 1); draw(); } else if (code === KEY.DOWN) { sel = Math.min(options.length - 1, sel + 1); draw(); } else if (code === KEY.ENTER) {
           closeOverlay();
@@ -551,6 +657,20 @@
       });
     };
     draw();
+  }
+  function appMenu(it) {
+    menu(it.title, pinned().indexOf(it.key) >= 0
+      ? [['Move', function () { startMove(it.key); }], ['Remove from Apps', function () { unpin(it.key); }], ['Cancel', null]]
+      : [['Add to Apps', function () { pin(it.key); }], ['Cancel', null]]);
+  }
+  // Settings: what the idle screen shows.
+  var IDLE_MODES = [['photos', 'Photos of Japan and big cities'], ['shows', 'Your shows and films'], ['both', 'Both, mixed']];
+  function idleMode() { return store.get('idlemode', 'photos'); }
+  function showSettings() {
+    var now = IDLE_MODES.map(function (m) { return m[0]; }).indexOf(idleMode());
+    menu('Idle screen', IDLE_MODES.map(function (m) {
+      return [m[1], function () { store.set('idlemode', m[0]); toast('Idle screen: ' + m[1].toLowerCase() + '. Here is a preview; any key returns.'); sleep(); }];
+    }), now);
   }
   function pin(key) {
     var keys = pinned();
@@ -786,5 +906,7 @@
   // screenshot harness: ?demo&row=N focuses a row once the async rows exist; &all opens All apps
   if (DEMO && params.get('row')) setTimeout(function () { focus.row = +params.get('row'); applyFocus(); }, 2500);
   if (DEMO && params.has('all')) setTimeout(showAllApps, 2500);
+  if (DEMO && params.get('idlemode')) store.set('idlemode', params.get('idlemode'));
+  if (DEMO && params.has('settings')) setTimeout(showSettings, 2500);
   if (DEMO && params.has('menu')) setTimeout(function () { focus.row = 2; applyFocus(); appMenu(current()); }, 2500);
 }());
