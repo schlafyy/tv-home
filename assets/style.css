@@ -65,7 +65,13 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 
 /* ---- clock and weather ---- */
 #top { position: absolute; top: 48px; left: var(--edge); right: var(--edge); display: flex; justify-content: space-between; align-items: flex-start; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); }
-#clockbox { transform-origin: 0 0; transition: transform 1.6s var(--ease); }
+#clockbox { transform-origin: 0 100%; transition: transform 1.6s var(--ease), opacity 1s; }
+/* weather under the date, idle screen only */
+#idle-wx { display: none; margin-top: 10px; font-size: 24px; font-weight: 600; white-space: nowrap; opacity: 0; transition: opacity .8s var(--ease); }
+#idle-wx svg { width: 30px; height: 30px; margin-right: 10px; vertical-align: -7px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#idle-wx b { margin-right: 12px; font: 600 30px/1 var(--display); }
+#idle-wx i { font-style: normal; margin-left: 12px; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, .35); opacity: .8; }
+body.idle #idle-wx { display: block; opacity: .92; }
 #clock { font: 600 112px/1 var(--display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 #date { display: inline-block; margin-top: 10px; font-size: 26px; font-weight: 600; color: var(--text); opacity: .85; }
 /* search: a quiet magnifier above the first row; up from the top row focuses it */
@@ -152,11 +158,13 @@ body.idle #sun { opacity: 0; }
 body.idle #backdrop .bd.on { opacity: .5; animation: drift 21s linear forwards; }
 body.idle.photo #backdrop .bd.on { opacity: .9; }
 /* keeps the clock readable over bright photos */
-#backdrop::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; background: radial-gradient(ellipse 60% 45% at 50% 45%, rgba(0, 0, 0, .42), rgba(0, 0, 0, 0)), linear-gradient(rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, .55)); }
+#backdrop::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s; background: radial-gradient(ellipse 55% 50% at 0% 100%, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0)), linear-gradient(rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, .4)); }
 body.idle #backdrop::after { opacity: 1; }
-body.idle #clockbox { transform: translate(560px, 250px) scale(2.2); text-shadow: 0 3px 30px rgba(0, 0, 0, .6); }
+/* idle: the clock, date and weather sit in the bottom-left corner so the photo stays clear */
+body.idle #clockbox { position: fixed; left: var(--edge); bottom: 72px; transform: scale(1.3); text-shadow: 0 2px 24px rgba(0, 0, 0, .6); animation: settle 1.4s var(--ease); }
+@keyframes settle { from { opacity: 0; transform: translateY(30px) scale(1.3); } to { opacity: 1; transform: scale(1.3); } }
 @keyframes drift { from { transform: scale(1); } to { transform: scale(1.08); } }
-#idle-cap { position: absolute; left: var(--edge); bottom: 72px; font-size: 24px; font-weight: 700; opacity: 0; transition: opacity 1.2s var(--ease); text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
+#idle-cap { position: absolute; right: var(--edge); bottom: 72px; text-align: right; font-size: 24px; font-weight: 700; opacity: 0; transition: opacity 1.2s var(--ease); text-shadow: 0 2px 12px rgba(0, 0, 0, .6); }
 body.idle #idle-cap { opacity: .75; }
 #wx { transition: opacity .6s var(--ease); }
 

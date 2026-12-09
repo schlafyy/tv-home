@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.4.3';
+  var VERSION = '1.4.4';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -429,6 +429,10 @@
     clearTimeout(idleTimer);
     idleTimer = setTimeout(sleep, IDLE_MS);
   }
+  // Idle weather line under the date, shown only on the idle screen.
+  var idleWx = document.createElement('div');
+  idleWx.id = 'idle-wx';
+  $('#clockbox').appendChild(idleWx);
   function sleep() {
     if (overlay) return wake();
     clearInterval(slideTimer);
@@ -538,6 +542,8 @@
     }).join('') + (w.tomorrow ? '<div class="fc tmrw"><small>Tomorrow</small>' + svg(describe(w.tomorrow.code, 1).icon) +
       '<b>' + Math.round(w.tomorrow.lo) + '°<i>/</i>' + Math.round(w.tomorrow.hi) + '°</b></div>' : '');
     $('#wx').hidden = false;
+    idleWx.innerHTML = svg(d.icon) + '<b>' + Math.round(w.temp) + '°</b>' + esc(d.text) +
+      (w.tomorrow ? '<i>Tomorrow ' + Math.round(w.tomorrow.lo) + '° / ' + Math.round(w.tomorrow.hi) + '°</i>' : '');
     tick();
   }
   function loadWeather() {

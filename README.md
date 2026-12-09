@@ -12,7 +12,7 @@ A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/re
   All apps (end of the row) lists everything; hold OK there to add an app to the row or hide it
   (Settings shows hidden apps again). Common apps get their App Store icon; others the TV's icon
   or a brand-coloured letter
-- After 3 minutes without a key press: a big clock over a slow slideshow. Settings (end of the Apps row)
+- After 3 minutes without a key press: a slow slideshow with the clock, date and weather in the bottom-left corner. Settings (end of the Apps row)
   chooses photos of Japan, big cities or both (Wikimedia Commons featured pictures, credited on screen),
   backdrops of your shows and films, or a mix. Night mode (on by default) shows only a dim clock 23:00–06:00
 
