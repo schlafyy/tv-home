@@ -8,7 +8,9 @@ A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/re
 - Clock, date and local weather with the next hours and tomorrow (location from the TV's IP via geojs.io, weather from Open-Meteo)
 - A sky that follows the time of day and the weather; the focused title's backdrop fills the screen
 - App launcher: your TizenBrew modules and installed Samsung apps. Hold OK on a tile to move or remove it;
-  All apps (end of the row) lists everything, hold OK there to add an app to the row
+  All apps (end of the row) lists everything; hold OK there to add an app to the row or hide it
+  (Settings shows hidden apps again). Common apps get their App Store icon; others the TV's icon
+  or a brand-coloured letter
 - After 3 minutes without a key press: a big clock over a slow slideshow. Settings (end of the Apps row)
   chooses photos of Japan and big cities (Wikimedia Commons featured pictures, credited on screen),
   backdrops of your shows and films, or both

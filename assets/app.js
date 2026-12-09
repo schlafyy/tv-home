@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -108,6 +108,52 @@
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Super_moon_over_City_of_London_from_Tate_Modern_2018-01-31_4.jpg/1920px-Super_moon_over_City_of_London_from_Tate_Modern_2018-01-31_4.jpg", "Supermoon over the City of London", "Colin"]
   ];
   // Tile colour for an app whose icon cannot be read.
+  // App Store icons for common apps, used before the TV's own icon (which the TV may not let Home read).
+  var STORE_ICONS = {
+    "netflix": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/fa/55/b4/fa55b423-2631-0d22-b5b1-786f735e57c6/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-0-85-220.png/256x256bb.jpg",
+    "youtube": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/6c/4b/03/6c4b03a5-e5ed-bc74-e71f-e9f2bb3ec97b/logo_youtube_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/256x256bb.jpg",
+    "prime video": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0c/ed/f9/0cedf99c-1027-712a-004c-144de99133b1/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg",
+    "disney+": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/13/dc/aa/13dcaa23-7e06-6e7c-072e-710a2a31b88b/AppIcon-0-0-1x_U007emarketing-0-8-0-0-0-85-220.png/256x256bb.jpg",
+    "hbo max": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/29/34/d1/2934d18a-6c09-e0ca-e38b-2e243c90fa8c/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg",
+    "max": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/29/34/d1/2934d18a-6c09-e0ca-e38b-2e243c90fa8c/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg",
+    "spotify": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/64/cd/17/64cd17f1-38e2-34d0-4c84-2237462a742c/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg",
+    "apple tv": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/a2/74/61/a274610a-1537-0429-df1b-afacfad5a478/tvCalistoga-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/256x256bb.jpg",
+    "twitch": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/2f/18/30/2f1830a3-850d-2348-ac3e-be27bfb7efcc/TwitchAppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-0-0-0-85-220.png/256x256bb.jpg",
+    "plex": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/e7/44/a4/e744a439-8a53-4870-a7ad-9b50fcdd6305/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg",
+    "smartthings": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e4/47/77/e4477749-d5ff-cc4c-84c5-00aef7030bd9/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "rakuten tv": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/60/f0/df/60f0df92-43a2-c784-1497-76ba8ca67dd0/AppIcon.release-0-0-1x_U007emarketing-0-11-0-85-220.png/256x256bb.jpg",
+    "pluto tv": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/78/f1/64/78f16413-9ad7-511d-f630-d76b875509ba/PTVAppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg",
+    "deezer": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/45/b5/6f/45b56f9d-ef6b-d4a3-1fcb-fa5e87e84c1a/AppIcon-0-0-1x_U007epad-0-11-0-0-85-220.png/256x256bb.jpg",
+    "tidal": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/54/4c/54/544c5406-a939-3dc4-62d4-bf97fe0e873f/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "apple music": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ef/cf/1e/efcf1ef2-c20a-0363-c9eb-4f1de6bad7ec/musicValkyrie-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "crunchyroll": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/46/ca/2f/46ca2f65-a321-6c8b-fadf-ee1c2fe2ae1f/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "dazn": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/96/cf/77/96cf77fa-7cff-cc19-33b7-e3b27496d32e/AppIcon-0-0-1x_U007emarketing-0-8-0-0-85-220.png/256x256bb.jpg",
+    "paramount+": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7c/e1/04/7ce104de-173b-e7ad-5258-03253acf4b41/P_U002bINTLAppIcon-0-0-1x_U007emarketing-0-8-0-0-85-220.png/256x256bb.jpg",
+    "jellyfin": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/74/8f/51/748f5190-1431-4c0b-358e-1b42822df922/AppIcon-0-0-1x_U007emarketing-0-8-0-0-85-220.png/256x256bb.jpg",
+    "emby": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fb/b8/b5/fbb8b5d0-da22-6670-6e23-43db78e19562/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "youtube kids": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/4d/f0/89/4df08914-0143-afc5-31ad-9096c2c6b9ce/logo_youtube_kids_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/256x256bb.jpg",
+    "youtube music": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c7/64/d3/c764d335-d622-11f4-da72-2838f643f1c9/logo_youtube_music_2024_q4_color-0-0-1x_U007emarketing-0-0-0-7-0-0-0-85-220.png/256x256bb.jpg",
+    "joyn": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b0/fc/46/b0fc462f-8857-6436-9633-ec9a944c723f/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/256x256bb.jpg",
+    "wow": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/e0/d6/81/e0d6811e-d22f-7255-4cf2-18a23de7b76c/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "waipu.tv": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/04/dc/3b/04dc3b25-df51-17d0-a7ba-bede2e0ada82/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg",
+    "zattoo": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/50/47/ca/5047caea-4c57-e81e-4303-fe424e783a20/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/256x256bb.jpg",
+    "rtl+": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/27/5d/35/275d3582-582b-d981-5cff-1ac5fa401805/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg",
+    "magentatv": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/dd/2e/99/dd2e991c-4116-ff86-3c26-7af32f53cbdf/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "ard mediathek": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/c4/77/ab/c477ab26-17ea-b2c2-1249-49f7bdddbce9/AppIcon-0-0-1x_U007epad-0-0-0-11-0-0-85-220.png/256x256bb.jpg",
+    "zdf": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/3d/8c/70/3d8c70f9-f163-d3b0-f97b-8cd072127ea1/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "arte": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/0e/73/88/0e7388d1-c0fb-99f2-a7cd-1f8b2a66f5f1/ARTEAppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "amazon music": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/ce/a3/c6/cea3c6f6-a0ba-6204-7bf1-a9eeb8f78b86/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "facebook watch": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/07/92/43/0792432c-3d10-31d5-74cb-ca08d49b001f/Icon-Production-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/256x256bb.jpg",
+    "vimeo": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8f/8a/9b/8f8a9b41-5910-013d-5053-4c3c2e985d85/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/256x256bb.jpg",
+    "ted": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/1a/a5/cc/1aa5cc2f-49cb-0148-222b-06a64995e92d/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.jpg",
+    "steam link": "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8b/f1/60/8bf16027-4f91-3fdc-5bd3-e2cdbdce528f/AppIcon-0-0-1x_U007emarketing-0-5-85-220.png/256x256bb.jpg",
+    "xbox": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/57/ec/c3/57ecc381-d729-e437-9e06-48e7766d35de/AppIcon-1x_U007epad-0-1-85-220-0.png/256x256bb.jpg",
+    "hbo": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/29/34/d1/2934d18a-6c09-e0ca-e38b-2e243c90fa8c/AppIcon-0-0-1x_U007epad-0-1-85-220.png/256x256bb.jpg",
+  };
+  function storeIcon(name) {
+    var n = name.toLowerCase();
+    return STORE_ICONS[n] || STORE_ICONS[n.replace(/^amazon /, '')] || STORE_ICONS[n.replace(/ ?(tv|app)$/, '')];
+  }
   var BRAND = { 'Netflix': '#e50914', 'YouTube': '#ff0033', 'Prime Video': '#00a8e1', 'Disney+': '#113ccf', 'HBO Max': '#5822b4', 'Max': '#002be7',
     'SkyShowtime': '#2d1e6b', 'Spotify': '#1db954', 'Apple TV': '#333a4d', 'Twitch': '#9146ff', 'Plex': '#e5a00d', 'Samsung TV Plus': '#1f6feb' };
 
@@ -171,7 +217,7 @@
     var mem = window.performance && performance.memory ? ' · ' + Math.round(performance.memory.usedJSHeapSize / 1048576) + ' MB' : '';
     var p = function (ms) { return ms ? (ms / 1000).toFixed(1) + ' s' : '…'; };
     return 'Home ' + VERSION + ' from ' + (window.HOME_SOURCE || 'local files') + ' · on screen in ' + p(perf.opened) +
-      ', everything loaded in ' + p(perf.ready) + (perf.fps ? ' · moving around ~' + perf.fps + ' fps, ' + perf.slow + '% slow frames' : '') + mem;
+      ', everything loaded in ' + p(perf.ready) + (perf.fps ? ' · moving around ~' + perf.fps + ' fps, ' + perf.slow + '% slow frames' : '') + mem + iconNote;
   }
 
   // ---------- rows and focus ----------
@@ -588,16 +634,33 @@
       native = [['Netflix', '#e50914'], ['YouTube', '#ff0033'], ['Prime Video', '#00a8e1'], ['Disney+', '#113ccf'], ['Spotify', '#1db954'],
         ['Internet', '#5b6b8c'], ['Gallery', '#8a5cf5'], ['Apple TV', '#333a4d'], ['Twitch', '#9146ff'], ['SmartThings', '#2f80ed'],
         ['Samsung TV Plus', '#1f6feb'], ['e-Manual', '#4a5677'], ['Universal Guide', '#6b5bd6'], ['Media Player', '#3a7a6a']]
-        .map(function (a) { return { id: a[0], name: a[0], color: a[1] }; });
+        .map(function (a) { return { id: a[0], name: a[0], color: a[1], icon: storeIcon(a[0]) }; });
       return done();
     }
     if (!window.tizen || !tizen.application) { native = []; return done(); }
     tizen.application.getAppsInfo(function (list) {
       var own = tizen.application.getCurrentApplication().appInfo.id;
-      native = list.filter(function (a) { return a.show !== false && a.id !== own && a.id !== TIZENBREW_ID && a.name; })
-        .map(function (a) { return { id: a.id, name: a.name, icon: a.iconPath, color: BRAND[a.name] }; });
+      // Names that look like package ids (com.samsung.x, abc_def) are internal parts, not apps to open.
+      native = list.filter(function (a) { return a.show !== false && a.id !== own && a.id !== TIZENBREW_ID && a.name && !/^[\w-]+(\.[\w-]+){2,}$|^\w+_\w+$/.test(a.name); })
+        .map(function (a) { return { id: a.id, name: a.name, icon: storeIcon(a.name) || a.iconPath, tvIcon: a.iconPath, color: BRAND[a.name] }; });
+      diagnoseIcons();
       done();
     }, function () { native = []; done(); });
+  }
+
+  // What happens with the TV's own icons, shown in All apps so the reason can be read off the screen.
+  var iconNote = '';
+  function diagnoseIcons() {
+    var withIcon = native.filter(function (a) { return a.tvIcon; });
+    if (!withIcon.length) { iconNote = ' · TV gives no app icons'; return; }
+    var ok = 0, done = 0, sample = withIcon[0].tvIcon;
+    withIcon.slice(0, 8).forEach(function (a) {
+      var img = new Image();
+      img.onload = function () { ok++; fin(); };
+      img.onerror = fin;
+      img.src = a.tvIcon;
+    });
+    function fin() { if (++done === Math.min(8, withIcon.length)) iconNote = ' · TV icons ' + ok + '/' + done + ' load (' + sample + ')'; }
   }
 
   function buildApps() {
@@ -612,14 +675,27 @@
       if (IS_APP || DEMO) {
         allApps.push({ key: 'tb', title: 'TizenBrew', sub: 'App', color: '#3a4366', action: function () { if (DEMO) toast('Opening TizenBrew'); else openInTizenBrew(null); } });
       }
+      var hidden = store.get('hidden', []);
+      favs = favs.filter(function (a) { return hidden.indexOf('a:' + a.id) < 0; });
       favs.forEach(function (a) {
         allApps.push({ key: 'a:' + a.id, title: a.name, sub: 'App', image: a.icon, color: a.color, action: function () { launchApp(a.id, a.name); } });
       });
       byKey = {};
       allApps.forEach(function (it) { it.meta = 'Hold OK to move or remove'; byKey[it.key] = it; });
+      hiddenCount = hidden.length;
       refreshApps();
       if (!buildApps.counted) { buildApps.counted = true; settled(); }
     });
+  }
+
+  var hiddenCount = 0;
+  function hideApp(key) {
+    var hidden = store.get('hidden', []);
+    hidden.push(key);
+    store.set('hidden', hidden);
+    savePinned(pinned().filter(function (k) { return k !== key; }));
+    toast(byKey[key].title + ' hidden. Settings can show hidden apps again.');
+    buildApps();
   }
 
   // The Apps row: what you pinned (hold OK on a tile to move or remove it; add more from All apps).
@@ -644,7 +720,7 @@
   }
 
   // A small list panel: options are [label, function or null]; mark is the index shown as chosen.
-  function menu(title, options, mark) {
+  function menu(title, options, mark, after) {
     var sel = mark || 0;
     var draw = function () {
       openOverlay('<div class="panel menu"><h2>' + esc(title) + '</h2><ul>' + options.map(function (o, i) {
@@ -653,7 +729,8 @@
         if (code === KEY.UP) { sel = Math.max(0, sel - 1); draw(); } else if (code === KEY.DOWN) { sel = Math.min(options.length - 1, sel + 1); draw(); } else if (code === KEY.ENTER) {
           closeOverlay();
           if (options[sel][1]) options[sel][1]();
-        } else if (isBack(code)) closeOverlay();
+          if (after) after();
+        } else if (isBack(code)) { closeOverlay(); if (after) after(); }
       });
     };
     draw();
@@ -668,9 +745,20 @@
   function idleMode() { return store.get('idlemode', 'photos'); }
   function showSettings() {
     var now = IDLE_MODES.map(function (m) { return m[0]; }).indexOf(idleMode());
-    menu('Idle screen', IDLE_MODES.map(function (m) {
-      return [m[1], function () { store.set('idlemode', m[0]); toast('Idle screen: ' + m[1].toLowerCase() + '. Here is a preview; any key returns.'); sleep(); }];
-    }), now);
+    var opts = [['Idle screen: ' + IDLE_MODES[now][1].toLowerCase(), function () {
+      menu('Idle screen', IDLE_MODES.map(function (m) {
+        return [m[1], function () { store.set('idlemode', m[0]); toast('Idle screen: ' + m[1].toLowerCase() + '. Here is a preview; any key returns.'); sleep(); }];
+      }), now);
+    }]];
+    if (hiddenCount) {
+      opts.push(['Show ' + hiddenCount + ' hidden app' + (hiddenCount > 1 ? 's' : '') + ' again', function () {
+        store.set('hidden', []);
+        buildApps();
+        toast('Hidden apps are back in All apps.');
+      }]);
+    }
+    opts.push(['Close', null]);
+    menu('Settings', opts);
   }
   function pin(key) {
     var keys = pinned();
@@ -709,10 +797,10 @@
 
   // All apps: a grid of every app. OK opens it, holding OK adds it to or removes it from the Apps row.
   var GRID_COLS = 6;
-  function showAllApps() {
-    var sel = 0;
+  function showAllApps(start) {
+    var sel = Math.min(start || 0, allApps.length - 1);
     var keys = pinned();
-    openOverlay('<div class="allapps"><h2>All apps</h2><p class="hint">OK opens · hold OK to add to or remove from your Apps row</p>' +
+    openOverlay('<div class="allapps"><h2>All apps</h2><p class="hint">OK opens · hold OK to add it to your Apps row or hide it</p>' +
       '<div class="gridwin"><div class="grid">' + allApps.map(function (it, i) {
         return cardHTML('app', { title: it.title, image: it.image, color: it.color, pinned: keys.indexOf(it.key) >= 0 }, i);
       }).join('') + '</div></div><p class="diag">' + esc(perfLine()) + '</p></div>', function (code, long) {
@@ -721,9 +809,12 @@
         var it = allApps[sel];
         if (!it) return;
         if (!long) { closeOverlay(); return it.action(); }
-        if (pinned().indexOf(it.key) >= 0) unpin(it.key); else pin(it.key);
-        tiles[sel].classList.toggle('pinned', pinned().indexOf(it.key) >= 0);
-        return;
+        var here = sel;
+        var isPinned = pinned().indexOf(it.key) >= 0;
+        var opts = [[isPinned ? 'Remove from Apps' : 'Add to Apps', function () { if (isPinned) unpin(it.key); else pin(it.key); }]];
+        if (it.key.indexOf('a:') === 0) opts.push(['Hide from All apps', function () { hideApp(it.key); }]);
+        opts.push(['Cancel', null]);
+        return menu(it.title, opts, undefined, function () { showAllApps(here); });
       }
       var d = { 37: -1, 39: 1, 38: -GRID_COLS, 40: GRID_COLS }[code] || 0;
       var n = sel + d;
