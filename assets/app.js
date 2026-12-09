@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.5.1';
+  var VERSION = '1.5.2';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -313,15 +313,24 @@
 
   var bdFront = true;
   var bdTimer;
+  // Apps, Search and Settings have no picture of their own: they get a photo of the hour instead of the bare sky.
+  function scene() {
+    var all = PHOTOS_JAPAN.concat(PHOTOS_CITIES);
+    var p = all[Math.floor(Date.now() / 3600000) % all.length];
+    return { src: p[0], credit: p[1] + ' · Photo: ' + p[2] + ', Wikimedia Commons' };
+  }
   function showInfo(item) {
     if (!item) return;
+    var sc = item.backdrop ? null : scene();
     $('#info-title').textContent = item.title || '';
     $('#info-meta').textContent = 'meta' in item ? item.meta : item.sub || '';
-    $('#info-desc').textContent = item.desc || '';
+    $('#info-desc').textContent = item.desc || (sc ? sc.credit : '');
+    $('#info-desc').classList.toggle('credit', !item.desc && !!sc);
+    $('#backdrop').classList.toggle('scene', !!sc);
     clearTimeout(bdTimer);
     if (isIdle()) return; // the idle slideshow owns the backdrop
     // wait until focus settles so fast scrolling does not download every backdrop
-    bdTimer = setTimeout(function () { setBackdrop(item.backdrop); }, 350);
+    bdTimer = setTimeout(function () { setBackdrop(sc ? sc.src : item.backdrop); }, 350);
   }
 
   function setBackdrop(url, shown) {

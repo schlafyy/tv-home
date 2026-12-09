@@ -27,12 +27,13 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
   background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-low) 46%, var(--sill) 68%);
   transition: background 2s linear;
 }
+/* sun and moon as soft light in the sky, not a disc */
 #sun {
-  position: absolute; left: var(--sun-x); top: var(--sun-y); width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%;
-  background: radial-gradient(circle, #fff6dc 0, #ffe2a3 30%, rgba(255, 205, 130, .35) 44%, rgba(255, 190, 110, 0) 70%);
+  position: absolute; left: var(--sun-x); top: var(--sun-y); width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 240, 214, .5) 0, rgba(255, 222, 170, .22) 14%, rgba(255, 205, 140, .08) 34%, rgba(255, 190, 120, 0) 62%);
   transition: left 2s linear, top 2s linear;
 }
-#sky.night #sun { width: 96px; height: 96px; margin: -48px 0 0 -48px; background: radial-gradient(circle, #eef0ff 0, #dfe3f5 38%, rgba(200, 210, 255, .18) 52%, rgba(200, 210, 255, 0) 72%); }
+#sky.night #sun { background: radial-gradient(circle, rgba(225, 230, 255, .22) 0, rgba(205, 214, 255, .08) 16%, rgba(200, 210, 255, 0) 50%); }
 /* stars: one pixel repeated by box-shadow, shown only at night */
 #sky::before {
   content: ""; position: absolute; left: 0; top: 0; width: 2px; height: 2px; border-radius: 50%; opacity: 0; transition: opacity 2s;
@@ -56,6 +57,14 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 /* ---- focused title's backdrop, cross-faded over the sky ---- */
 #backdrop .bd { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: center 20% / cover no-repeat; opacity: 0; transition: opacity .8s var(--ease); }
 #backdrop .bd.on, #backdrop.has .scrim { opacity: 1; }
+/* a photo behind the apps is scenery, not the subject: keep it quiet so text stays readable */
+body:not(.idle) #backdrop.scene .bd.on { opacity: .42; }
+body:not(.idle) #backdrop.scene .scrim {
+  background:
+    radial-gradient(ellipse 34% 30% at 100% 0, rgba(11, 14, 24, .75), rgba(11, 14, 24, 0)),
+    linear-gradient(90deg, rgba(11, 14, 24, .85) 0, rgba(11, 14, 24, .35) 45%, rgba(11, 14, 24, 0) 70%),
+    linear-gradient(180deg, rgba(11, 14, 24, .45) 0, rgba(11, 14, 24, 0) 22%, rgba(11, 14, 24, 0) 34%, rgba(11, 14, 24, .92) 56%, var(--sill) 70%);
+}
 #backdrop .scrim {
   position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .8s var(--ease);
   background:
@@ -101,6 +110,7 @@ body.idle #search-btn { opacity: 0; }
 #info { position: absolute; left: var(--edge); top: 268px; width: 960px; text-shadow: 0 2px 14px rgba(0, 0, 0, .5); transition: opacity .4s var(--ease); }
 #info-title { font: 600 76px/1 var(--display); text-transform: uppercase; letter-spacing: .005em; }
 #info-meta { margin-top: 16px; font-size: 24px; font-weight: 700; color: var(--amber); }
+#info-desc.credit { max-width: 70ch; font-size: 20px; color: var(--soft); opacity: .8; }
 #info-desc { margin-top: 12px; max-width: 46ch; color: var(--text); opacity: .9; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 
 /* ---- rows ---- */
