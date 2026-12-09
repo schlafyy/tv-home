@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.5.5';
+  var VERSION = '1.6.0';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -14,6 +14,8 @@
   var LINK = 'https://link.stremio.com/api/v2/';
   var CINEMETA = 'https://v3-cinemeta.strem.io';
   var IMG = function (kind, id) { return 'https://images.metahub.space/' + kind + '/medium/' + id + '/img'; };
+  // cards are 400x225: the 480px still is ~22 KB, the full-screen one ~560 KB and 8 MB once decoded
+  var THUMB = function (id) { return 'https://images.metahub.space/background/small/' + id + '/img'; };
   // Installed Samsung apps with these names come first in the default Apps row.
   var FAVOURITE_APPS = ['Netflix', 'YouTube', 'Prime Video', 'Disney+', 'HBO Max', 'Max', 'SkyShowtime', 'Spotify', 'Apple TV'];
   var DEFAULT_PINNED = 10;
@@ -963,7 +965,7 @@
     var left = st.duration ? Math.max(1, Math.round((st.duration - st.timeOffset) / 60000)) : 0;
     var sub = it.type === 'series' && season ? 'S' + season + ' · E' + episode : left ? left + ' min left' : '';
     return {
-      title: it.name, sub: sub, meta: sub, image: IMG('background', it._id), backdrop: IMG('background', it._id),
+      title: it.name, sub: sub, meta: sub, image: THUMB(it._id), backdrop: IMG('background', it._id),
       progress: st.duration ? Math.min(1, st.timeOffset / st.duration) : 0, action: openStremio,
     };
   }
@@ -982,12 +984,12 @@
     if (DEMO) {
       ROW.continue.items = DEMO_LIBRARY.map(libraryItem);
       ROW.new.items = [
-        { title: 'The Bear', sub: 'S4 · E1 · 2 days ago', meta: 'S4 · E1 · Out 2 days ago', desc: 'A new season begins.', badge: 'New', image: IMG('background', 'tt14452776'), backdrop: IMG('background', 'tt14452776'), action: openStremio },
-        { title: 'Severance', sub: '3 new episodes · yesterday', meta: 'S2 · E7 is next', badge: 'New', image: IMG('background', 'tt11280740'), backdrop: IMG('background', 'tt11280740'), action: openStremio },
+        { title: 'The Bear', sub: 'S4 · E1 · 2 days ago', meta: 'S4 · E1 · Out 2 days ago', desc: 'A new season begins.', badge: 'New', image: THUMB('tt14452776'), backdrop: IMG('background', 'tt14452776'), action: openStremio },
+        { title: 'Severance', sub: '3 new episodes · yesterday', meta: 'S2 · E7 is next', badge: 'New', image: THUMB('tt11280740'), backdrop: IMG('background', 'tt11280740'), action: openStremio },
       ];
       ROW.soon.items = [
-        { title: 'Slow Horses', sub: 'S5 · E3 · Tomorrow', meta: 'S5 · E3 · out tomorrow', badge: 'Tomorrow', image: IMG('background', 'tt5875444'), backdrop: IMG('background', 'tt5875444'), action: openStremio },
-        { title: 'The Last of Us', sub: 'S2 · E6 · Sunday', meta: 'S2 · E6 · out sunday', badge: 'Sunday', image: IMG('background', 'tt3581920'), backdrop: IMG('background', 'tt3581920'), action: openStremio },
+        { title: 'Slow Horses', sub: 'S5 · E3 · Tomorrow', meta: 'S5 · E3 · out tomorrow', badge: 'Tomorrow', image: THUMB('tt5875444'), backdrop: IMG('background', 'tt5875444'), action: openStremio },
+        { title: 'The Last of Us', sub: 'S2 · E6 · Sunday', meta: 'S2 · E6 · out sunday', badge: 'Sunday', image: THUMB('tt3581920'), backdrop: IMG('background', 'tt3581920'), action: openStremio },
       ];
       count();
       return render();
@@ -1051,7 +1053,7 @@
       sub: eps.length === 1 ? code + ' · ' + ago(latest) : eps.length + ' new episodes · ' + ago(latest),
       meta: code + (first.name || first.title ? ' · ' + (first.name || first.title) : '') + (eps.length > 1 ? ' · then ' + (eps.length - 1) + ' more' : ''),
       desc: first.overview || first.description || '',
-      image: first.thumbnail || IMG('background', it._id), backdrop: IMG('background', it._id),
+      image: first.thumbnail || THUMB(it._id), backdrop: IMG('background', it._id),
     };
   }
   // The next episode of a series that comes out in the next 7 days.
@@ -1071,7 +1073,7 @@
     return {
       title: it.name, released: t, badge: day, action: openStremio,
       sub: code + ' · ' + day, meta: code + (next.name || next.title ? ' · ' + (next.name || next.title) : '') + ' · out ' + day.toLowerCase(),
-      desc: next.overview || next.description || '', image: IMG('background', it._id), backdrop: IMG('background', it._id),
+      desc: next.overview || next.description || '', image: THUMB(it._id), backdrop: IMG('background', it._id),
     };
   }
   function loadNewEpisodes(lib) {
@@ -1137,8 +1139,15 @@
   connectTizenBrew();
   loadLibrary();
   // Coming back to Home: refresh what is in progress.
+  // Home keeps running behind other apps: no idle slideshow back there, it would take memory and network from them.
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && !DEMO) loadLibrary();
+    if (document.hidden) {
+      clearTimeout(idleTimer);
+      clearInterval(slideTimer);
+      return;
+    }
+    wake();
+    if (!DEMO) loadLibrary();
   });
   loadCatalog('movie', ROW.movies);
   loadCatalog('series', ROW.series);
