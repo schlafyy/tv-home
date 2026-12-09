@@ -20,8 +20,7 @@ A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/re
 
 The installed app takes its code from this repo (via jsDelivr) each time it opens, so changes pushed
 here reach the TV without reinstalling; offline it uses the copy inside the app. jsDelivr can take up
-to 12 hours to pick up a push (purge: `https://purge.jsdelivr.net/gh/schlafyy/tv-home@main/assets/app.js`). Leaving an app you opened from Home brings Home back (it watches for the app closing; Settings can turn
-this off). The Home button stays Samsung's: on 2019 TVs it opens Samsung's ribbon over the
+to 12 hours to pick up a push (purge: `https://purge.jsdelivr.net/gh/schlafyy/tv-home@main/assets/app.js`). The Home button stays Samsung's: on 2019 TVs it opens Samsung's ribbon over the
 current app without telling apps anything (measured on a UE49RU7379), so it cannot be taken over
 safely. Put Home first in Samsung's ribbon so Home, OK reaches it.
 
