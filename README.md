@@ -3,15 +3,19 @@
 A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/reisxd/TizenBrew).
 
 - Continue watching from your Stremio account (log in with a code at link.stremio.com)
+- New episodes of the series you watch, released since you last watched them
 - Popular movies and series (Stremio Cinemeta)
-- Clock, date and local weather (location from the TV's IP via geojs.io, weather from Open-Meteo)
+- Clock, date and local weather with the next hours and tomorrow (location from the TV's IP via geojs.io, weather from Open-Meteo)
 - A sky that follows the time of day and the weather; the focused title's backdrop fills the screen
-- App launcher: your TizenBrew modules and installed Samsung apps
+- App launcher: your TizenBrew modules and installed Samsung apps. Hold OK on a tile to move or remove it;
+  All apps (end of the row) lists everything, hold OK there to add an app to the row
+- After 3 minutes without a key press: a big clock over a slow slideshow of film backdrops
 
 ## Install as an app (recommended)
 
-The installed app opens when the TV starts or wakes from standby, and leaving an app with Back
-returns to it. The Home button stays Samsung's: on 2019 TVs it opens Samsung's ribbon over the
+The installed app takes its code from this repo (via jsDelivr) each time it opens, so changes pushed
+here reach the TV without reinstalling; offline it uses the copy inside the app. jsDelivr can take up
+to 12 hours to pick up a push (purge: `https://purge.jsdelivr.net/gh/schlafyy/tv-home@main/assets/app.js`). The Home button stays Samsung's: on 2019 TVs it opens Samsung's ribbon over the
 current app without telling apps anything (measured on a UE49RU7379), so it cannot be taken over
 safely. Put Home first in Samsung's ribbon so Home, OK reaches it.
 
@@ -21,14 +25,17 @@ safely. Put Home first in Samsung's ribbon so Home, OK reaches it.
 
 Signing needs an author certificate: `node tizen/make-cert.js author.p12 <password> "<name>"`
 (after `tizenjs create-tizen-cert` once to fetch Tizen's CA files). Keep it: updates must use the
-same certificate. Helper log: `http://<TV IP>:47791/status`.
+same certificate.
+
+All apps shows the version, where the code came from and measured speed (time to open, frame rate
+while moving around).
 
 ## Install as a TizenBrew module
 
 TizenBrew → Module Manager → Add module → GitHub → `schlafyy/tv-home`.
 To open it every time TizenBrew starts: Autolaunch Settings → choose Home.
 
-Remote: arrows to move, OK to open, Back closes the Stremio login code.
+Remote: arrows to move, OK to open, hold OK to edit an app tile, Back closes panels.
 
 ## Limits
 
@@ -37,4 +44,4 @@ Remote: arrows to move, OK to open, Back closes the Stremio login code.
 
 ## Preview
 
-Open `assets/index.html?demo` in a browser at 1920x1080. Extra demo switches: `hour=13`, `row=1`, `idle`, `wcode=61`.
+Open `assets/index.html?demo` in a browser at 1920x1080. Extra demo switches: `hour=13`, `row=1`, `idle`, `wcode=61`, `all` (All apps), `menu` (tile menu).

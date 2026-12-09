@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home</title>
-<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="stage">
@@ -12,13 +11,49 @@
   <div id="backdrop"><div class="bd" id="bd-a"></div><div class="bd" id="bd-b"></div><div class="scrim"></div></div>
   <header id="top">
     <div id="clockbox"><div id="clock">--:--</div><div id="date"></div></div>
-    <div id="weather" hidden><span id="w-icon"></span><span id="w-temp"></span><span id="w-text"></span></div>
+    <div id="wx" hidden>
+      <div id="weather"><span id="w-icon"></span><span id="w-temp"></span><span id="w-text"></span></div>
+      <div id="w-fore"></div>
+    </div>
   </header>
   <section id="info" aria-live="polite"><h1 id="info-title"></h1><p id="info-meta"></p><p id="info-desc"></p></section>
   <main id="rows"></main>
+  <p id="idle-cap"></p>
 </div>
 <div id="overlay" hidden></div>
 <div id="toast" role="status"></div>
-<script src="app.js"></script>
+<script>
+/* Loader. The installed app takes its code from GitHub (via jsDelivr) so updates need no reinstall,
+   and falls back to the copy inside the app when offline or slow. Demo, ?local and the TizenBrew
+   module (served from 127.0.0.1:8081, already from jsDelivr) use the files next to this page. */
+(function () {
+  var BASE = 'https://cdn.jsdelivr.net/gh/schlafyy/tv-home@main/assets/';
+  var remote = location.protocol === 'file:' && !/demo|local/.test(location.search);
+  function css(href, fail) {
+    var l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = href; if (fail) l.onerror = fail;
+    document.head.appendChild(l);
+  }
+  function js(src, ok, fail) {
+    var s = document.createElement('script');
+    s.src = src; if (ok) s.onload = ok; if (fail) s.onerror = fail;
+    document.body.appendChild(s);
+  }
+  var usedLocal = false;
+  function local() {
+    if (usedLocal || window.HOME_STARTED) return;
+    usedLocal = true;
+    window.HOME_SOURCE = 'built-in copy';
+    css('style.css');
+    js('app.js');
+  }
+  if (!remote) return local();
+  window.HOME_SOURCE = 'GitHub';
+  var bust = '?t=' + Math.floor(Date.now() / 600000); // re-check at most every 10 minutes
+  var timer = setTimeout(local, 6000);
+  css(BASE + 'style.css' + bust, function () { css('style.css'); });
+  js(BASE + 'app.js' + bust, function () { clearTimeout(timer); if (!window.HOME_STARTED) local(); }, function () { clearTimeout(timer); local(); });
+}());
+</script>
 </body>
 </html>

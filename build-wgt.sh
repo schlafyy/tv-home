@@ -7,6 +7,6 @@ cd "$(dirname "$0")"
 CERT=${TIZEN_CERT_DIR:-D:/claudiu/tools/tizen-cert}
 rm -rf build/wgt && mkdir -p build/wgt
 cp tizen/config.xml tizen/icon.png build/wgt/
-cp -r tizen/service assets build/wgt/
+cp -r assets build/wgt/
 OUT="$(pwd)/build/TvHome.wgt"
 node tizen/sign.js build/wgt "$OUT" "$CERT/author.p12" "$(cat "$CERT/author.pwd")"
