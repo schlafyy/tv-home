@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "assets/style.css"
+        ],
+        "createdAt": "2026-12-09T13:06:05.172Z",
+        "reason": "Claude's call: the radial gradients draw the literal sun, moon and clouds of the time-of-day sky (surface brief thesis), not a decorative glow"
+      }
+    ]
+  }
+}
