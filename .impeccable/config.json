@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-09T13:06:05.172Z",
         "reason": "Claude's call: the radial gradients draw the literal sun, moon and clouds of the time-of-day sky (surface brief thesis), not a decorative glow"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "tizen/icon.html"
+        ],
+        "createdAt": "2026-12-09T13:19:26.715Z",
+        "reason": "Claude's call: the radial gradient is the setting sun in the app icon, matching the sky world of the home screen"
       }
     ]
   }

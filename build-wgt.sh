@@ -5,9 +5,8 @@
 set -e
 cd "$(dirname "$0")"
 CERT=${TIZEN_CERT_DIR:-D:/claudiu/tools/tizen-cert}
-TIZENJS=${TIZENJS:-D:/claudiu/tools/tizenjs/node_modules/.bin/tizenjs}
 rm -rf build/wgt && mkdir -p build/wgt
 cp tizen/config.xml tizen/icon.png build/wgt/
 cp -r tizen/service assets build/wgt/
 OUT="$(pwd)/build/TvHome.wgt"
-(cd build/wgt && "$TIZENJS" build . -t wgt -o "$OUT" --author "$CERT/author.p12" --authorPwd "$(cat "$CERT/author.pwd")" -p public)
+node tizen/sign.js build/wgt "$OUT" "$CERT/author.p12" "$(cat "$CERT/author.pwd")"
