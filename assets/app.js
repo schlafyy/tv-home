@@ -640,6 +640,12 @@
     if (!window.tizen || !tizen.application) { native = []; return done(); }
     tizen.application.getAppsInfo(function (list) {
       var own = tizen.application.getCurrentApplication().appInfo.id;
+      // shortcut: one-off copy of the TV's app list to the PC, to learn which entries are system parts; remove once read.
+      try {
+        fetch('http://192.168.1.128:47800/', { method: 'POST', body: JSON.stringify(list.map(function (a) {
+          return { id: a.id, name: a.name, show: a.show, categories: a.categories, icon: a.iconPath, pkg: a.packageId, version: a.version };
+        })) }).catch(function () {});
+      } catch (e) { /* PC not listening */ }
       // Names that look like package ids (com.samsung.x, abc_def) are internal parts, not apps to open.
       native = list.filter(function (a) { return a.show !== false && a.id !== own && a.id !== TIZENBREW_ID && a.name && !/^[\w-]+(\.[\w-]+){2,}$|^\w+_\w+$/.test(a.name); })
         .map(function (a) { return { id: a.id, name: a.name, icon: storeIcon(a.name) || a.iconPath, tvIcon: a.iconPath, color: BRAND[a.name] }; });
