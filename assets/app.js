@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.4.0';
+  var VERSION = '1.4.1';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -270,8 +270,18 @@
     if (!perf.opened && vr.length) perf.opened = Date.now() - T0;
   }
 
+  // Up from the top row reaches the magnifier next to the date.
+  var atSearch = false;
+  var searchBtn = document.createElement('span');
+  searchBtn.id = 'search-btn';
+  searchBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg><b>Search</b>';
+  $('#clockbox').appendChild(searchBtn);
+  var SEARCH_INFO = { title: 'Search', meta: 'Films and series', desc: 'Type a title with the on-screen keyboard to see the year, rating and story.' };
+
   function applyFocus() {
     var vr = visibleRows();
+    searchBtn.classList.toggle('focus', atSearch);
+    $('#rows').classList.toggle('dim', atSearch);
     if (!vr.length) return;
     focus.row = Math.min(focus.row, vr.length - 1);
     var sections = document.querySelectorAll('.row');
@@ -283,7 +293,7 @@
       sec.classList.toggle('active', r === focus.row);
       sec.classList.toggle('past', r < focus.row);
       var cards = sec.querySelectorAll('.card');
-      each(cards, function (c, i) { c.classList.toggle('focus', r === focus.row && i === col); });
+      each(cards, function (c, i) { c.classList.toggle('focus', !atSearch && r === focus.row && i === col); });
       // keep the focused card in view: scroll the track so it sits at the left edge, never past the end
       var track = sec.querySelector('.track');
       var max = Math.max(0, track.scrollWidth - sec.clientWidth);
@@ -292,7 +302,7 @@
     });
     var active = sections[focus.row];
     $('#rows').style.transform = 'translateY(' + (-(active.offsetTop - sections[0].offsetTop)) + 'px)';
-    showInfo(current());
+    showInfo(atSearch ? SEARCH_INFO : current());
   }
 
   function current() {
@@ -361,6 +371,11 @@
   function press(code, long) {
     if (overlay) return overlay.key(code, long);
     if (moving) return moveKey(code);
+    if (atSearch) {
+      if (code === KEY.DOWN) { atSearch = false; applyFocus(); } else if (code === KEY.ENTER) showSearch();
+      return;
+    }
+    if (code === KEY.UP && focus.row === 0) { atSearch = true; return applyFocus(); }
     switch (code) {
       case KEY.LEFT: return move(0, -1);
       case KEY.RIGHT: return move(0, 1);
@@ -728,8 +743,6 @@
       return it;
     }).concat([{ key: 'all', title: 'All apps', sub: allApps.length + ' apps', meta: 'Every app on the TV, and pin the ones you use',
       color: '#262d44', glyph: '<svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>', action: showAllApps },
-      { key: 'search', title: 'Search', sub: 'Films and series', meta: 'Find a film or series and see where it is', color: '#262d44',
-        glyph: '<svg viewBox="0 0 24 24" style="fill:none"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>', action: showSearch },
       { key: 'settings', title: 'Settings', sub: 'Idle screen', meta: 'Choose what the idle screen shows', color: '#262d44',
         glyph: '<svg viewBox="0 0 24 24" style="fill:none"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>', action: showSettings }]);
     render();
@@ -1045,7 +1058,7 @@
         return { fresh: fresh, soon: soonFor(it, meta) };
       }).catch(function () { return null; });
     })).then(function (list) {
-      ROW.new.items = list.filter(function (x) { return x && x.fresh; }).sort(function (a, b) { return b.released - a.released; });
+      ROW.new.items = list.filter(function (x) { return x && x.fresh; }).map(function (x) { return x.fresh; }).sort(function (a, b) { return b.released - a.released; });
       ROW.soon.items = list.filter(function (x) { return x && x.soon; }).map(function (x) { return x.soon; })
         .sort(function (a, b) { return a.released - b.released; });
       render();
@@ -1111,5 +1124,6 @@
   if (DEMO && params.get('idlemode')) store.set('idlemode', params.get('idlemode'));
   if (DEMO && params.has('settings')) setTimeout(showSettings, 2500);
   if (DEMO && params.has('search')) setTimeout(showSearch, 2500);
+  if (DEMO && params.has('up')) setTimeout(function () { press(KEY.UP, false); }, 2600);
   if (DEMO && params.has('menu')) setTimeout(function () { focus.row = 2; applyFocus(); appMenu(current()); }, 2500);
 }());
