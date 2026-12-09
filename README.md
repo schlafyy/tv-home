@@ -3,7 +3,8 @@
 A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/reisxd/TizenBrew).
 
 - Continue watching from your Stremio account (log in with a code at link.stremio.com)
-- New episodes of the series you watch, released since you last watched them
+- New episodes of the series you watch, released since you last watched them, and what comes out this week
+- Search films and series (Cinemeta); OK opens Stremio Kai
 - Popular movies and series (Stremio Cinemeta)
 - Clock, date and local weather with the next hours and tomorrow (location from the TV's IP via geojs.io, weather from Open-Meteo)
 - A sky that follows the time of day and the weather; the focused title's backdrop fills the screen
@@ -12,8 +13,8 @@ A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/re
   (Settings shows hidden apps again). Common apps get their App Store icon; others the TV's icon
   or a brand-coloured letter
 - After 3 minutes without a key press: a big clock over a slow slideshow. Settings (end of the Apps row)
-  chooses photos of Japan and big cities (Wikimedia Commons featured pictures, credited on screen),
-  backdrops of your shows and films, or both
+  chooses photos of Japan, big cities or both (Wikimedia Commons featured pictures, credited on screen),
+  backdrops of your shows and films, or a mix. Night mode (on by default) shows only a dim clock 23:00–06:00
 
 ## Install as an app (recommended)
 

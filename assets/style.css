@@ -127,7 +127,7 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 .card.accent .label small { color: #5a3a14; }
 .card.accent .mono { display: none; }
 .badge { position: absolute; top: 14px; left: 14px; z-index: 1; padding: 3px 10px; border-radius: 6px; background: var(--amber); color: #24160a; font-size: 17px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-.glyph svg { position: absolute; top: 22px; left: 50%; width: 52px; height: 52px; margin-left: -26px; fill: rgba(255, 255, 255, .85); }
+.glyph svg { position: absolute; top: 22px; left: 50%; width: 52px; height: 52px; margin-left: -26px; fill: rgba(255, 255, 255, .85); stroke: rgba(255, 255, 255, .85); stroke-width: 2; stroke-linecap: round; }
 /* a tile being moved along the Apps row */
 .card.moving { box-shadow: 0 0 0 4px var(--amber), 0 22px 40px -12px rgba(0, 0, 0, .8); }
 .card.moving::before, .card.moving::after { content: ""; position: absolute; top: 50%; z-index: 2; margin-top: -10px; border: 10px solid transparent; }
@@ -159,8 +159,21 @@ body.idle #idle-cap { opacity: .75; }
 .panel p { margin-top: 22px; font-size: 30px; }
 .panel p b { color: var(--amber); }
 .panel .soft { color: var(--soft); font-size: 24px; }
+/* night: only a dim clock */
+body.idle.nightmode #clockbox { opacity: .35; }
+body.idle.nightmode #idle-cap { opacity: 0; }
+/* search */
+.search { position: absolute; top: 72px; left: var(--edge); right: var(--edge); bottom: 40px; }
+.search h2 { font: 600 64px/1 var(--display); text-transform: uppercase; }
+.search input { display: block; width: 900px; margin-top: 26px; padding: 18px 26px; border: 0; border-radius: 12px; background: #f6f3ee; color: #14192a; font: 700 34px var(--sans); outline: none; }
+.search input:focus { box-shadow: 0 0 0 4px var(--amber); }
+.search .hint { margin-top: 18px; font-size: 26px; font-weight: 700; color: var(--amber); }
+.search .gridwin { top: 250px; }
+.search .grid .card { margin: 0 24px 28px 0; }
+.search .grid .card:nth-child(6n) { margin-right: 24px; }
+.search .grid .card:nth-child(8n) { margin-right: 0; }
 /* hold-OK menu on an app tile */
-.panel.menu { width: 560px; text-align: left; }
+.panel.menu { width: 820px; text-align: left; }
 .panel.menu h2 { font-size: 52px; }
 .menu ul { margin-top: 26px; list-style: none; }
 .menu li { margin-top: 10px; padding: 18px 26px; border-radius: 12px; font-size: 30px; font-weight: 700; background: rgba(255, 255, 255, .06); }

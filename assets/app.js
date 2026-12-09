@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.3.0';
+  var VERSION = '1.4.0';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -18,7 +18,7 @@
   var FAVOURITE_APPS = ['Netflix', 'YouTube', 'Prime Video', 'Disney+', 'HBO Max', 'Max', 'SkyShowtime', 'Spotify', 'Apple TV'];
   var DEFAULT_PINNED = 10;
   // Idle-screen photos from Wikimedia Commons featured pictures: [1920px image, place, photographer].
-  var PHOTOS = [
+  var PHOTOS_JAPAN = [
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Colorful_neon_street_signs_in_Kabukich%C5%8D%2C_Shinjuku%2C_Tokyo.jpg/1920px-Colorful_neon_street_signs_in_Kabukich%C5%8D%2C_Shinjuku%2C_Tokyo.jpg", "Kabukichō, Shinjuku, Tokyo", "Basile Morin"],
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Illuminated_facade_of_a_restaurant_serving_traditional_food_with_fresh_vegetables_in_Chiyoda%2C_Tokyo.jpg/1920px-Illuminated_facade_of_a_restaurant_serving_traditional_food_with_fresh_vegetables_in_Chiyoda%2C_Tokyo.jpg", "Restaurant front, Tokyo", "Basile Morin"],
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Illuminated_street_corner_at_blue_hour_-_facade_of_the_building_Fujiya_in_Ginza_Chuo-ku_Tokyo_Japan.jpg/1920px-Illuminated_street_corner_at_blue_hour_-_facade_of_the_building_Fujiya_in_Ginza_Chuo-ku_Tokyo_Japan.jpg", "Street corner at blue hour, Tokyo", "Basile Morin"],
@@ -52,7 +52,9 @@
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Night_view_of_Rokk%C5%8D_Island_and_Higashinada-ku%2C_Kobe%2C_Japan.jpg/1920px-Night_view_of_Rokk%C5%8D_Island_and_Higashinada-ku%2C_Kobe%2C_Japan.jpg", "Kobe at night", "Laitr Keiows"],
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Ninomaru_Palace%2C_November_2016.jpg/1920px-Ninomaru_Palace%2C_November_2016.jpg", "Ninomaru Palace, Kyoto", "Martin Falbisoner"],
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Shirakawago.jpg/1920px-Shirakawago.jpg", "Shirakawa-gō", "Jordy Meow"],
-    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida%2C_Yamanashi%2C_Japan%2C_2024_May_-_2.jpg/1920px-View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida%2C_Yamanashi%2C_Japan%2C_2024_May_-_2.jpg", "Mount Fuji from Arakurayama Sengen Park", "Ximonic"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida%2C_Yamanashi%2C_Japan%2C_2024_May_-_2.jpg/1920px-View_towards_Mount_Fuji_from_Arakurayama_Sengen_Park_in_Fujiyoshida%2C_Yamanashi%2C_Japan%2C_2024_May_-_2.jpg", "Mount Fuji from Arakurayama Sengen Park", "Ximonic"]
+  ];
+  var PHOTOS_CITIES = [
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Canary_Wharf_from_Limehouse_London_June_2016_HDR.jpg/1920px-Canary_Wharf_from_Limehouse_London_June_2016_HDR.jpg", "Canary Wharf, London", "King of Hearts"],
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Frankfurt_Skyline_2022_bei_Nacht.jpg/1920px-Frankfurt_Skyline_2022_bei_Nacht.jpg", "Frankfurt at night", "Jörg Braukmann"],
     ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Lower_Manhattan_from_Jersey_City_November_2016_002.jpg/1920px-Lower_Manhattan_from_Jersey_City_November_2016_002.jpg", "Lower Manhattan from Jersey City", "King of Hearts"],
@@ -224,12 +226,14 @@
   var rows = [
     { id: 'continue', title: 'Continue watching', kind: 'wide', items: [] },
     { id: 'new', title: 'New episodes', kind: 'wide', items: [] },
+    { id: 'soon', title: 'Coming this week', kind: 'wide', items: [] },
     { id: 'apps', title: 'Apps', kind: 'app', items: [] },
     { id: 'movies', title: 'Popular movies', kind: 'poster', items: [] },
     { id: 'series', title: 'Popular series', kind: 'poster', items: [] },
   ];
-  var ROW = { continue: rows[0], new: rows[1], apps: rows[2], movies: rows[3], series: rows[4] };
-  var focus = { row: 0, col: [0, 0, 0, 0, 0] };
+  var ROW = {};
+  rows.forEach(function (r) { ROW[r.id] = r; });
+  var focus = { row: 0, col: rows.map(function () { return 0; }) };
 
   function visibleRows() { return rows.filter(function (r) { return r.items.length; }); }
 
@@ -336,6 +340,7 @@
 
   document.addEventListener('keydown', function (e) {
     var code = e.keyCode;
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return; // the on-screen keyboard has it
     if (code !== KEY.ENTER && NAV.indexOf(code) < 0) return;
     e.preventDefault();
     if (isIdle()) { if (code !== KEY.ENTER) wake(); else held = 'fired'; return; } // the first press only wakes
@@ -420,7 +425,8 @@
   var deck = [];
   function nextPhoto() {
     if (!deck.length) {
-      deck = PHOTOS.slice();
+      var mode = idleMode();
+      deck = (mode === 'japan' ? PHOTOS_JAPAN : mode === 'cities' ? PHOTOS_CITIES : PHOTOS_JAPAN.concat(PHOTOS_CITIES)).slice();
       for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = deck[i]; deck[i] = deck[j]; deck[j] = t; }
     }
     var p = deck.pop();
@@ -440,6 +446,8 @@
   }
   function slide() {
     var mode = idleMode();
+    document.body.classList.toggle('nightmode', isNight());
+    if (isNight()) { $('#idle-cap').textContent = ''; return setBackdrop(null); }
     var pick = mode === 'shows' || (mode === 'both' && Math.random() < 0.5) ? nextShow() || nextPhoto() : nextPhoto();
     lastSlide = pick.src;
     document.body.classList.toggle('photo', pick.cap.indexOf('Photo:') > 0);
@@ -720,8 +728,10 @@
       return it;
     }).concat([{ key: 'all', title: 'All apps', sub: allApps.length + ' apps', meta: 'Every app on the TV, and pin the ones you use',
       color: '#262d44', glyph: '<svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>', action: showAllApps },
+      { key: 'search', title: 'Search', sub: 'Films and series', meta: 'Find a film or series and see where it is', color: '#262d44',
+        glyph: '<svg viewBox="0 0 24 24" style="fill:none"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>', action: showSearch },
       { key: 'settings', title: 'Settings', sub: 'Idle screen', meta: 'Choose what the idle screen shows', color: '#262d44',
-        glyph: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>', action: showSettings }]);
+        glyph: '<svg viewBox="0 0 24 24" style="fill:none"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>', action: showSettings }]);
     render();
   }
 
@@ -747,15 +757,26 @@
       : [['Add to Apps', function () { pin(it.key); }], ['Cancel', null]]);
   }
   // Settings: what the idle screen shows.
-  var IDLE_MODES = [['photos', 'Photos of Japan and big cities'], ['shows', 'Your shows and films'], ['both', 'Both, mixed']];
+  var IDLE_MODES = [['photos', 'Photos of Japan and big cities'], ['japan', 'Photos of Japan'], ['cities', 'Photos of big cities'],
+    ['shows', 'Your shows and films'], ['both', 'Photos and your shows, mixed']];
+  function nightOn() { return store.get('night', true); }
+  // Night: 23:00 to 06:00 the idle screen is only a dim clock.
+  function isNight() {
+    var h = params.get('hour') ? +params.get('hour') : new Date().getHours();
+    return nightOn() && (h >= 23 || h < 6);
+  }
   function idleMode() { return store.get('idlemode', 'photos'); }
   function showSettings() {
-    var now = IDLE_MODES.map(function (m) { return m[0]; }).indexOf(idleMode());
-    var opts = [['Idle screen: ' + IDLE_MODES[now][1].toLowerCase(), function () {
+    var now = Math.max(0, IDLE_MODES.map(function (m) { return m[0]; }).indexOf(idleMode()));
+    var opts = [['Idle screen: ' + IDLE_MODES[now][1], function () {
       menu('Idle screen', IDLE_MODES.map(function (m) {
-        return [m[1], function () { store.set('idlemode', m[0]); toast('Idle screen: ' + m[1].toLowerCase() + '. Here is a preview; any key returns.'); sleep(); }];
+        return [m[1], function () { store.set('idlemode', m[0]); deck = []; toast('Idle screen: ' + m[1] + '. Here is a preview; any key returns.'); sleep(); }];
       }), now);
     }]];
+    opts.push(['Night mode: ' + (nightOn() ? 'on' : 'off') + ' · dim clock 23:00–06:00', function () {
+      store.set('night', !nightOn());
+      toast('Night mode ' + (nightOn() ? 'on' : 'off') + '.');
+    }]);
     if (hiddenCount) {
       opts.push(['Show ' + hiddenCount + ' hidden app' + (hiddenCount > 1 ? 's' : '') + ' again', function () {
         store.set('hidden', []);
@@ -839,6 +860,61 @@
     show();
   }
 
+  // ---------- search (Cinemeta). Kai cannot open a given title, so OK opens Kai and says what to search there. ----------
+  var IME_DONE = 65376, IME_CANCEL = 65385;
+  function showSearch() {
+    var results = [];
+    var sel = -1; // -1: the text field
+    openOverlay('<div class="search"><h2>Search</h2><input id="q" type="search" autocomplete="off" placeholder="Film or series title">' +
+      '<p class="hint" id="s-info">Type a title, then Done.</p><div class="gridwin"><div class="grid" id="s-grid"></div></div></div>', function (code) {
+      if (isBack(code)) return closeOverlay();
+      if (sel < 0) { if (code === KEY.DOWN && results.length) { sel = 0; show(); } else if (code === KEY.ENTER) input.focus(); return; }
+      if (code === KEY.ENTER) {
+        var r = results[sel];
+        closeOverlay();
+        toast('Opening Stremio Kai: search for “' + r.title + '” there.');
+        return openStremio();
+      }
+      var d = { 37: -1, 39: 1, 38: -8, 40: 8 }[code] || 0;
+      var n = sel + d;
+      if (code === KEY.UP && n < 0) { sel = -1; show(); return input.focus(); }
+      if (!d || n < 0 || n >= results.length || (Math.abs(d) === 1 && Math.floor(n / 8) !== Math.floor(sel / 8))) return;
+      sel = n;
+      show();
+    }, 'solid');
+    var input = $('#q');
+    function show() {
+      each($('#s-grid').children, function (c, i) { c.classList.toggle('focus', i === sel); });
+      var r = results[sel];
+      $('#s-info').textContent = r ? r.title + (r.meta ? '  ·  ' + r.meta : '') : 'Type a title, then Done.';
+      $('#s-grid').style.transform = 'translateY(' + (-Math.max(0, Math.floor(Math.max(sel, 0) / 8) - 1) * 300) + 'px)';
+    }
+    function run() {
+      var q = input.value.trim();
+      input.blur();
+      if (!q) return;
+      $('#s-info').textContent = 'Searching…';
+      Promise.all(['movie', 'series'].map(function (type) {
+        return getJSON(CINEMETA + '/catalog/' + type + '/top/search=' + encodeURIComponent(q) + '.json').then(function (r) { return r.metas || []; }).catch(function () { return []; });
+      })).then(function (lists) {
+        results = lists[0].slice(0, 16).concat(lists[1].slice(0, 16)).map(function (m) {
+          return { title: m.name, image: m.poster, meta: [m.type === 'series' ? 'Series' : 'Film', m.releaseInfo, m.imdbRating ? '★ ' + m.imdbRating : ''].filter(Boolean).join('  ·  ') };
+        });
+        $('#s-grid').innerHTML = results.map(function (r, i) { return cardHTML('poster', r, i); }).join('');
+        sel = results.length ? 0 : -1;
+        if (!results.length) $('#s-info').textContent = 'Nothing found for “' + q + '”.';
+        show();
+      });
+    }
+    input.addEventListener('keydown', function (e) {
+      if (e.keyCode === KEY.ENTER || e.keyCode === IME_DONE) { e.preventDefault(); run(); }
+      else if (e.keyCode === IME_CANCEL || e.keyCode === KEY.BACK) { input.blur(); }
+      else if (e.keyCode === KEY.DOWN) { input.blur(); if (results.length) { sel = 0; show(); } }
+    });
+    setTimeout(function () { input.focus(); }, 50);
+    if (DEMO && params.get('q')) { input.value = params.get('q'); run(); }
+  }
+
   // ---------- Stremio account ----------
   var auth = store.get('auth', null);
 
@@ -870,6 +946,10 @@
       ROW.new.items = [
         { title: 'The Bear', sub: 'S4 · E1 · 2 days ago', meta: 'S4 · E1 · Out 2 days ago', desc: 'A new season begins.', badge: 'New', image: IMG('background', 'tt14452776'), backdrop: IMG('background', 'tt14452776'), action: openStremio },
         { title: 'Severance', sub: '3 new episodes · yesterday', meta: 'S2 · E7 is next', badge: 'New', image: IMG('background', 'tt11280740'), backdrop: IMG('background', 'tt11280740'), action: openStremio },
+      ];
+      ROW.soon.items = [
+        { title: 'Slow Horses', sub: 'S5 · E3 · Tomorrow', meta: 'S5 · E3 · out tomorrow', badge: 'Tomorrow', image: IMG('background', 'tt5875444'), backdrop: IMG('background', 'tt5875444'), action: openStremio },
+        { title: 'The Last of Us', sub: 'S2 · E6 · Sunday', meta: 'S2 · E6 · out sunday', badge: 'Sunday', image: IMG('background', 'tt3581920'), backdrop: IMG('background', 'tt3581920'), action: openStremio },
       ];
       count();
       return render();
@@ -936,13 +1016,38 @@
       image: first.thumbnail || IMG('background', it._id), backdrop: IMG('background', it._id),
     };
   }
+  // The next episode of a series that comes out in the next 7 days.
+  var DAY = 86400000;
+  function soonFor(it, meta) {
+    var now = Date.now();
+    var next = ((meta && meta.videos) || []).filter(function (v) {
+      var t = Date.parse(v.released);
+      return v.season > 0 && t > now && t <= now + 7 * DAY;
+    }).sort(function (a, b) { return Date.parse(a.released) - Date.parse(b.released); })[0];
+    if (!next) return null;
+    var t = Date.parse(next.released);
+    var when = new Date(t);
+    var days = Math.round((new Date(when.getFullYear(), when.getMonth(), when.getDate()) - new Date(new Date().setHours(0, 0, 0, 0))) / DAY);
+    var day = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : when.toLocaleDateString('en-GB', { weekday: 'long' });
+    var code = 'S' + next.season + ' · E' + next.episode;
+    return {
+      title: it.name, released: t, badge: day, action: openStremio,
+      sub: code + ' · ' + day, meta: code + (next.name || next.title ? ' · ' + (next.name || next.title) : '') + ' · out ' + day.toLowerCase(),
+      desc: next.overview || next.description || '', image: IMG('background', it._id), backdrop: IMG('background', it._id),
+    };
+  }
   function loadNewEpisodes(lib) {
     var series = lib.filter(function (it) { return it.type === 'series' && !it.removed && it.state && it.state.lastWatched; });
     series.sort(function (a, b) { return Date.parse(b.state.lastWatched) - Date.parse(a.state.lastWatched); });
-    Promise.all(series.slice(0, 12).map(function (it) {
-      return seriesMeta(it._id).then(function (meta) { return newFor(it, meta); }).catch(function () { return null; });
+    Promise.all(series.slice(0, 20).map(function (it) {
+      return seriesMeta(it._id).then(function (meta) {
+        var fresh = newFor(it, meta);
+        return { fresh: fresh, soon: soonFor(it, meta) };
+      }).catch(function () { return null; });
     })).then(function (list) {
-      ROW.new.items = list.filter(Boolean).sort(function (a, b) { return b.released - a.released; });
+      ROW.new.items = list.filter(function (x) { return x && x.fresh; }).sort(function (a, b) { return b.released - a.released; });
+      ROW.soon.items = list.filter(function (x) { return x && x.soon; }).map(function (x) { return x.soon; })
+        .sort(function (a, b) { return a.released - b.released; });
       render();
     });
   }
@@ -1005,5 +1110,6 @@
   if (DEMO && params.has('all')) setTimeout(showAllApps, 2500);
   if (DEMO && params.get('idlemode')) store.set('idlemode', params.get('idlemode'));
   if (DEMO && params.has('settings')) setTimeout(showSettings, 2500);
+  if (DEMO && params.has('search')) setTimeout(showSearch, 2500);
   if (DEMO && params.has('menu')) setTimeout(function () { focus.row = 2; applyFocus(); appMenu(current()); }, 2500);
 }());
