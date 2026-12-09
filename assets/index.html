@@ -48,11 +48,19 @@
     js('app.js');
   }
   if (!remote) return local();
-  window.HOME_SOURCE = 'GitHub';
-  var bust = '?t=' + Math.floor(Date.now() / 600000); // re-check at most every 10 minutes
   var timer = setTimeout(local, 6000);
-  css(BASE + 'style.css' + bust, function () { css('style.css'); });
-  js(BASE + 'app.js' + bust, function () { clearTimeout(timer); if (!window.HOME_STARTED) local(); }, function () { clearTimeout(timer); local(); });
+  function start(ref) {
+    if (usedLocal) return;
+    var base = BASE.replace('@main', '@' + ref);
+    window.HOME_SOURCE = 'GitHub ' + ref.slice(0, 7);
+    css(base + 'style.css', function () { css('style.css'); });
+    js(base + 'app.js', function () { clearTimeout(timer); if (!window.HOME_STARTED) local(); }, function () { clearTimeout(timer); local(); });
+  }
+  // jsDelivr keeps @main for up to 12 hours; asking GitHub for the newest commit gets updates within minutes.
+  fetch('https://api.github.com/repos/schlafyy/tv-home/commits/main', { headers: { Accept: 'application/vnd.github.sha' } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (sha) { start(/^[0-9a-f]{40}$/.test(sha.trim()) ? sha.trim() : 'main'); })
+    .catch(function () { start('main'); });
 }());
 </script>
 </body>
