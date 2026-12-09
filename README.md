@@ -4,7 +4,7 @@ A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/re
 
 - Continue watching from your Stremio account (log in with a code at link.stremio.com)
 - New episodes of the series you watch, released since you last watched them, and what comes out this week
-- Search films and series (Cinemeta): press up from the top row to reach the magnifier by the date
+- Search films and series (Cinemeta): press up from the top row to reach the magnifier above it
 - Popular movies and series (Stremio Cinemeta)
 - Clock, date and local weather with the next hours and tomorrow (location from the TV's IP via geojs.io, weather from Open-Meteo)
 - A sky that follows the time of day and the weather; the focused title's backdrop fills the screen

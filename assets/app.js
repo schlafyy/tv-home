@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.4.2';
+  var VERSION = '1.4.3';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -270,12 +270,12 @@
     if (!perf.opened && vr.length) perf.opened = Date.now() - T0;
   }
 
-  // Up from the top row reaches the magnifier next to the date.
+  // Up from the top row reaches the magnifier just above it.
   var atSearch = false;
   var searchBtn = document.createElement('span');
   searchBtn.id = 'search-btn';
   searchBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg><b>Search</b>';
-  $('#clockbox').appendChild(searchBtn);
+  $('#stage').appendChild(searchBtn);
   var SEARCH_INFO = { title: 'Search', meta: 'Films and series', desc: 'Type a title with the on-screen keyboard to see the year, rating and story.' };
 
   function applyFocus() {

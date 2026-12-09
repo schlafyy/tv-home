@@ -68,14 +68,15 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 #clockbox { transform-origin: 0 0; transition: transform 1.6s var(--ease); }
 #clock { font: 600 112px/1 var(--display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
 #date { display: inline-block; margin-top: 10px; font-size: 26px; font-weight: 600; color: var(--text); opacity: .85; }
-/* search: a quiet magnifier after the date; up from the top row focuses it */
-#search-btn { display: inline-block; vertical-align: -7px; margin-left: 18px; padding: 6px 8px; border-radius: 22px; opacity: .6; transition: opacity .25s, background-color .25s, color .25s, padding .25s var(--ease); }
+/* search: a quiet magnifier above the first row; up from the top row focuses it */
+#search-btn { position: absolute; left: 84px; top: 520px; padding: 7px 12px; border-radius: 24px; opacity: .6; text-shadow: none; transition: opacity .25s, background-color .25s, color .25s, padding .25s var(--ease); }
 #search-btn svg { width: 30px; height: 30px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 #search-btn b { display: inline-block; max-width: 0; overflow: hidden; vertical-align: middle; white-space: nowrap; font-size: 24px; font-weight: 700; transition: max-width .3s var(--ease), margin .3s var(--ease); }
-#search-btn.focus { opacity: 1; padding: 6px 20px 6px 14px; background: #f6f3ee; color: #14192a; }
+#search-btn.focus { opacity: 1; padding: 7px 22px 7px 12px; background: #f6f3ee; color: #14192a; }
 #search-btn.focus b { max-width: 120px; margin-left: 10px; }
+#search-btn.focus svg { stroke: #14192a; }
 #rows.dim { opacity: .55; }
-body.idle #search-btn { display: none; }
+body.idle #search-btn { opacity: 0; }
 #wx { margin-top: 10px; }
 #weather { display: flex; align-items: center; justify-content: flex-end; }
 #w-icon svg { display: block; width: 60px; height: 60px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
