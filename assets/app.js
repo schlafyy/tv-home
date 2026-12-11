@@ -6,7 +6,7 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.6.0';
+  var VERSION = '1.7.0';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
@@ -563,8 +563,9 @@
         hours: [{ label: '18:00', code: 3, isDay: 1, temp: 5 }, { label: '21:00', code: 61, isDay: 0, temp: 3 }, { label: '00:00', code: 0, isDay: 0, temp: 1 }],
         tomorrow: { lo: 0, hi: 7, code: 2 } });
     }
-    var geo = store.get('geo', null);
-    var geoP = geo && Date.now() - geo.at < 86400000 ? Promise.resolve(geo)
+    var place = store.get('place', null); // chosen in Settings; otherwise from the internet address, kept for a day
+    var geo = place || store.get('geo', null);
+    var geoP = place || (geo && Date.now() - geo.at < 86400000) ? Promise.resolve(geo)
       : getJSON('https://get.geojs.io/v1/ip/geo.json').then(function (g) {
         var v = { lat: +g.latitude, lon: +g.longitude, city: g.city, at: Date.now() };
         store.set('geo', v);
@@ -653,10 +654,46 @@
   function stremioModule() {
     return modules.filter(function (m) { return /kai|stremio/i.test(m.appName + m.fullName); })[0];
   }
-  function openStremio() {
+  function openStremio(title) {
     var m = stremioModule();
-    if (m) launchModule(m);
-    else toast('Add Stremio Kai in TizenBrew to play from here.');
+    if (!m) return toast('Add Stremio Kai in TizenBrew to play from here.');
+    // As a module, Home is replaced by Kai and cannot ask it for a title afterwards: Kai opens at its home screen.
+    if (title && IS_APP && title.id && (title.type === 'movie' || title.type === 'series')) return openInKai(m, title);
+    launchModule(m);
+  }
+  function kai(type, id, video) { return function () { openStremio({ type: type, id: id, video: video }); }; }
+
+  // Kai has no address for a title, but its phone remote (a service on this TV) can open one, and Home
+  // keeps running behind Kai. Home marks the lists Kai last reported to that service, opens Kai, waits
+  // for a fresh report (Kai's home screen is up) and then asks once for the title.
+  var KAI_REMOTE = 'http://127.0.0.1:8095/api/';
+  var kaiJob = 0;
+  function openInKai(m, title) {
+    var job = ++kaiJob, mark = Date.now();
+    var lists = function () {
+      return getJSON(KAI_REMOTE + 'info').then(function (i) {
+        return getJSON(KAI_REMOTE + 'browse?pin=' + i.pin).then(function (b) { return { pin: i.pin, lists: b }; });
+      });
+    };
+    var wait = function () {
+      if (job !== kaiJob) return;
+      var age = Date.now() - mark;
+      lists().then(function (r) {
+        // Still marked after 10 s: Kai was already open, so it does not report again, but it is listening.
+        if (r.lists.home === mark ? age < 10000 : !r.lists.labels) throw new Error('not yet');
+        if (job !== kaiJob) return;
+        kaiJob++;
+        fetch(KAI_REMOTE + 'open?pin=' + r.pin + '&type=' + title.type + '&id=' + encodeURIComponent(title.id) +
+          (title.video ? '&video=' + encodeURIComponent(title.video) : ''), { method: 'POST' }).catch(function () {});
+      }).catch(function () { if (age < 40000) setTimeout(wait, 700); });
+    };
+    lists().then(function (r) {
+      r.lists.home = mark;
+      return fetch(KAI_REMOTE + 'browse', { method: 'POST', body: JSON.stringify(r.lists) });
+    }).catch(function () { /* the service is not running yet: it starts with Kai */ }).then(function () {
+      launchModule(m);
+      setTimeout(wait, 700);
+    });
   }
 
   // Back to Home after an app closes. Samsung sends you to its own screen when an app exits, so Home
@@ -811,6 +848,14 @@
       store.set('night', !nightOn());
       toast('Night mode ' + (nightOn() ? 'on' : 'off') + '.');
     }]);
+    var place = store.get('place', null);
+    opts.push(['Weather place: ' + (place ? place.city : 'automatic'), function () {
+      menu('Weather place', [['Type a city or town', showPlace], ['Automatic, from the internet connection', function () {
+        store.set('place', null);
+        loadWeather();
+        toast('Weather follows the internet connection again.');
+      }], ['Cancel', null]], place ? undefined : 1);
+    }]);
     opts.push([(store.get('system', false) ? 'Hide' : 'Show') + ' the TV\'s system parts in All apps', function () {
       store.set('system', !store.get('system', false));
       native = null;
@@ -826,6 +871,40 @@
     }
     opts.push(['Close', null]);
     menu('Settings', opts);
+  }
+  // Weather place by hand: the internet address can point at the provider's city.
+  function showPlace() {
+    openOverlay('<div class="search"><h2>Weather place</h2><input id="q" type="search" autocomplete="off" placeholder="City or town">' +
+      '<p class="hint" id="s-info">Type the name, then Done.</p></div>', function (code) {
+      if (isBack(code)) closeOverlay(); else if (code === KEY.ENTER) input.focus();
+    }, 'solid');
+    var input = $('#q');
+    var say = function (t) { if ($('#s-info')) $('#s-info').textContent = t; };
+    function run() {
+      var q = input.value.trim();
+      input.blur();
+      if (!q) return;
+      say('Looking up “' + q + '”…');
+      getJSON('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&name=' + encodeURIComponent(q)).then(function (r) {
+        var found = r.results || [];
+        if (!found.length) return say('No place called “' + q + '” was found. Check the spelling and press OK to try again.');
+        if (!$('#s-info')) return; // closed meanwhile
+        closeOverlay();
+        menu('Which one?', found.map(function (p) {
+          return [[p.name, p.admin1, p.country].filter(Boolean).join(', '), function () {
+            store.set('place', { lat: p.latitude, lon: p.longitude, city: p.name });
+            loadWeather();
+            toast('Weather now shows ' + p.name + '.');
+          }];
+        }).concat([['Cancel', null]]));
+      }).catch(function () { say('Could not look that up. Check the internet connection and press OK to try again.'); });
+    }
+    input.addEventListener('keydown', function (e) {
+      if (e.keyCode === KEY.ENTER || e.keyCode === IME_DONE) { e.preventDefault(); run(); }
+      else if (e.keyCode === IME_CANCEL || e.keyCode === KEY.BACK) { input.blur(); }
+    });
+    setTimeout(function () { input.focus(); }, 50);
+    if (DEMO && params.get('q')) { input.value = params.get('q'); run(); }
   }
   function pin(key) {
     var keys = pinned();
@@ -900,7 +979,7 @@
     show();
   }
 
-  // ---------- search (Cinemeta). Kai cannot open a given title, so OK opens Kai and says what to search there. ----------
+  // ---------- search (Cinemeta). OK opens the title in Kai; as a module Kai opens at its home screen, so the toast says what to search. ----------
   var IME_DONE = 65376, IME_CANCEL = 65385;
   function showSearch() {
     var results = [];
@@ -912,8 +991,8 @@
       if (code === KEY.ENTER) {
         var r = results[sel];
         closeOverlay();
-        toast('Opening Stremio Kai: search for “' + r.title + '” there.');
-        return openStremio();
+        toast(IS_APP ? 'Opening “' + r.title + '” in Stremio Kai.' : 'Opening Stremio Kai: search for “' + r.title + '” there.');
+        return openStremio(r.play);
       }
       var d = { 37: -1, 39: 1, 38: -8, 40: 8 }[code] || 0;
       var n = sel + d;
@@ -938,7 +1017,7 @@
         return getJSON(CINEMETA + '/catalog/' + type + '/top/search=' + encodeURIComponent(q) + '.json').then(function (r) { return r.metas || []; }).catch(function () { return []; });
       })).then(function (lists) {
         results = lists[0].slice(0, 16).concat(lists[1].slice(0, 16)).map(function (m) {
-          return { title: m.name, image: m.poster, meta: [m.type === 'series' ? 'Series' : 'Film', m.releaseInfo, m.imdbRating ? '★ ' + m.imdbRating : ''].filter(Boolean).join('  ·  ') };
+          return { title: m.name, image: m.poster, play: { type: m.type, id: m.id }, meta: [m.type === 'series' ? 'Series' : 'Film', m.releaseInfo, m.imdbRating ? '★ ' + m.imdbRating : ''].filter(Boolean).join('  ·  ') };
         });
         $('#s-grid').innerHTML = results.map(function (r, i) { return cardHTML('poster', r, i); }).join('');
         sel = results.length ? 0 : -1;
@@ -966,7 +1045,7 @@
     var sub = it.type === 'series' && season ? 'S' + season + ' · E' + episode : left ? left + ' min left' : '';
     return {
       title: it.name, sub: sub, meta: sub, image: THUMB(it._id), backdrop: IMG('background', it._id),
-      progress: st.duration ? Math.min(1, st.timeOffset / st.duration) : 0, action: openStremio,
+      progress: st.duration ? Math.min(1, st.timeOffset / st.duration) : 0, action: kai(it.type, it._id, it.type === 'series' ? st.video_id : ''),
     };
   }
 
@@ -1011,7 +1090,7 @@
       });
       items.sort(function (a, b) { return new Date(b.state.lastWatched || b._mtime) - new Date(a.state.lastWatched || a._mtime); });
       ROW.continue.items = items.slice(0, 15).map(libraryItem);
-      if (!ROW.continue.items.length) ROW.continue.items = [{ title: 'Nothing in progress', sub: 'Start something in Stremio', action: openStremio }];
+      if (!ROW.continue.items.length) ROW.continue.items = [{ title: 'Nothing in progress', sub: 'Start something in Stremio', action: function () { openStremio(); } }];
       render();
       count();
       loadNewEpisodes(lib);
@@ -1049,7 +1128,7 @@
     var latest = Math.max.apply(null, eps.map(function (v) { return Date.parse(v.released); }));
     var code = 'S' + first.season + ' · E' + first.episode;
     return {
-      title: it.name, released: latest, badge: 'New', action: openStremio,
+      title: it.name, released: latest, badge: 'New', action: kai('series', it._id, first.id),
       sub: eps.length === 1 ? code + ' · ' + ago(latest) : eps.length + ' new episodes · ' + ago(latest),
       meta: code + (first.name || first.title ? ' · ' + (first.name || first.title) : '') + (eps.length > 1 ? ' · then ' + (eps.length - 1) + ' more' : ''),
       desc: first.overview || first.description || '',
@@ -1071,7 +1150,7 @@
     var day = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : when.toLocaleDateString('en-GB', { weekday: 'long' });
     var code = 'S' + next.season + ' · E' + next.episode;
     return {
-      title: it.name, released: t, badge: day, action: openStremio,
+      title: it.name, released: t, badge: day, action: kai('series', it._id),
       sub: code + ' · ' + day, meta: code + (next.name || next.title ? ' · ' + (next.name || next.title) : '') + ' · out ' + day.toLowerCase(),
       desc: next.overview || next.description || '', image: THUMB(it._id), backdrop: IMG('background', it._id),
     };
@@ -1124,7 +1203,7 @@
     getJSON(CINEMETA + '/catalog/' + type + '/top.json').then(function (res) {
       row.items = (res.metas || []).slice(0, 20).map(function (m) {
         var meta = [m.releaseInfo, m.imdbRating ? '★ ' + m.imdbRating : '', (m.genres || m.genre || []).slice(0, 2).join(', ')].filter(Boolean).join('  ·  ');
-        return { title: m.name, meta: meta, desc: m.description, image: m.poster, backdrop: m.background || IMG('background', m.id), action: openStremio };
+        return { title: m.name, meta: meta, desc: m.description, image: m.poster, backdrop: m.background || IMG('background', m.id), action: kai(type, m.id) };
       });
       render();
       settled();
@@ -1146,6 +1225,7 @@
       clearInterval(slideTimer);
       return;
     }
+    kaiJob++; // Home is on screen again: no longer waiting to hand a title to Kai
     wake();
     if (!DEMO) loadLibrary();
   });
@@ -1158,6 +1238,7 @@
   if (DEMO && params.get('idlemode')) store.set('idlemode', params.get('idlemode'));
   if (DEMO && params.has('settings')) setTimeout(showSettings, 2500);
   if (DEMO && params.has('search')) setTimeout(showSearch, 2500);
+  if (DEMO && params.has('place')) setTimeout(showPlace, 2500);
   if (DEMO && params.has('up')) setTimeout(function () { press(KEY.UP, false); }, 2600);
   if (DEMO && params.has('menu')) setTimeout(function () { focus.row = 2; applyFocus(); appMenu(current()); }, 2500);
 }());

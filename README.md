@@ -5,8 +5,9 @@ A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/re
 - Continue watching from your Stremio account (log in with a code at link.stremio.com)
 - New episodes of the series you watch, released since you last watched them, and what comes out this week
 - Search films and series (Cinemeta): press up from the top row to reach the magnifier above it
+- OK on a title opens it in Stremio Kai: the film's page, or the episode with its streams (installed app only)
 - Popular movies and series (Stremio Cinemeta)
-- Clock, date and local weather with the next hours and tomorrow (location from the TV's IP via geojs.io, weather from Open-Meteo)
+- Clock, date and local weather with the next hours and tomorrow (location from the TV's IP via geojs.io, or a city typed in Settings; weather from Open-Meteo)
 - A sky that follows the time of day and the weather; the focused title's backdrop fills the screen
 - App launcher: your TizenBrew modules and installed Samsung apps. Hold OK on a tile to move or remove it;
   All apps (end of the row) lists everything; hold OK there to add an app to the row or hide it
@@ -44,9 +45,15 @@ Remote: arrows to move, OK to open, hold OK to edit an app tile, Back closes pan
 
 ## Limits
 
-- Posters open Stremio Kai at its home page; Kai cannot be opened at a specific title.
+- Kai has no address for a title. The installed app asks Kai's phone-remote service (port 8095 on the TV) to open it once
+  Kai's home screen is up; if Kai was already open this takes about 10 seconds. As a module, posters open Kai at its home page.
 - As a module, leaving an app exits TizenBrew; the installed app does not have this problem.
 
 ## Preview
 
-Open `assets/index.html?demo` in a browser at 1920x1080. Extra demo switches: `hour=13`, `row=1`, `idle`, `wcode=61`, `all` (All apps), `menu` (tile menu), `settings`, `idlemode=photos|shows|both`.
+Open `assets/index.html?demo` in a browser at 1920x1080. Extra demo switches: `hour=13`, `row=1`, `idle`, `wcode=61`, `all` (All apps), `menu` (tile menu), `settings`, `place` (weather place; `q=<city>` looks one up), `idlemode=photos|shows|both`.
+
+## Before pushing
+
+`git config core.hooksPath .githooks` once: each push then checks that `assets/app.js` only uses syntax the TV's
+browser can run (ES2017).

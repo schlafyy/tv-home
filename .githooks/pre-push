@@ -1,0 +1,4 @@
+#!/bin/sh
+# The TV's browser (Chromium 63) stops at syntax newer than ES2017, and a push reaches the TV in minutes.
+# Checks syntax only: a newer built-in function still gets through. Enable once: git config core.hooksPath .githooks
+npx --yes acorn@8.14.0 --ecma2017 --silent assets/app.js || { echo "assets/app.js uses syntax the TV cannot run; push stopped."; exit 1; }
