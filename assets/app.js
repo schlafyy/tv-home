@@ -592,7 +592,11 @@
   }());
   var TIZENBREW_ID = 'xvvl3S1bvH.TizenBrewStandalone';
   // Used when TizenBrew's service is not running to list its modules.
-  var KNOWN_MODULES = [{ appName: 'Stremio Kai', fullName: 'gh/ITzAkai/kai' }, { appName: 'TizenTube', fullName: 'npm/@foxreis/tizentube' }];
+  var KNOWN_MODULES = [{ appName: 'TizenTube', fullName: 'npm/@foxreis/tizentube' }];
+  // Modules Home no longer shows: Stremio Kai (replaced by Nuvio) and Nuvio's module (its site is gone).
+  var DROPPED_MODULES = /ITzAkai\/kai|NuvioTVTizen/i;
+  // TizenTube is YouTube without ads: it takes the YouTube tile, and Samsung's YouTube app is left out.
+  var TIZENTUBE = /tizentube/i;
   var MODULE_COLORS = ['#7b5cff', '#ff3b3b', '#1db954', '#f5a623', '#00a8e1'];
   var modules = [];
   var ws;
@@ -621,7 +625,7 @@
       if (msg.type !== 4) return;
       if (msg.payload === null) { setTimeout(function () { ws.send(JSON.stringify({ type: 4 })); }, 500); return; }
       done = true;
-      modules = (msg.payload || []).filter(function (m) { return m.fullName.indexOf('tv-home') < 0; });
+      modules = (msg.payload || []).filter(function (m) { return m.fullName.indexOf('tv-home') < 0 && !DROPPED_MODULES.test(m.fullName); });
       buildApps();
     };
     ws.onerror = fallback;
@@ -723,9 +727,15 @@
         var fa = FAVOURITE_APPS.indexOf(a.name), fb = FAVOURITE_APPS.indexOf(b.name);
         return (fa < 0 ? 99 : fa) - (fb < 0 ? 99 : fb) || a.name.localeCompare(b.name);
       });
+      var tube = modules.filter(function (m) { return TIZENTUBE.test(m.fullName); })[0];
       allApps = modules.map(function (m, i) {
+        if (m === tube) return { key: 'm:' + m.fullName, title: 'YouTube', sub: 'No ads (TizenTube)', image: storeIcon('YouTube'), color: BRAND.YouTube, action: function () { launchModule(m); } };
         return { key: 'm:' + m.fullName, title: m.appName, sub: 'TizenBrew', color: MODULE_COLORS[i % MODULE_COLORS.length], action: function () { launchModule(m); } };
       });
+      // a saved Apps row that had Samsung's YouTube gets TizenTube in its place
+      var stockTube = native.filter(function (a) { return a.name === 'YouTube'; })[0];
+      tubeSwap = tube && stockTube ? { from: 'a:' + stockTube.id, to: 'm:' + tube.fullName } : null;
+      if (tube) favs = favs.filter(function (a) { return a !== stockTube; });
       if (IS_APP || DEMO) {
         allApps.push({ key: 'tb', title: 'TizenBrew', sub: 'App', color: '#3a4366', action: function () { if (DEMO) toast('Opening TizenBrew'); else openInTizenBrew(null); } });
       }
@@ -743,6 +753,7 @@
   }
 
   var hiddenCount = 0;
+  var tubeSwap = null;
   function hideApp(key) {
     var hidden = store.get('hidden', []);
     hidden.push(key);
@@ -757,7 +768,8 @@
   function pinned() {
     var saved = store.get('pinned', null);
     var keys = saved || allApps.slice(0, DEFAULT_PINNED).map(function (it) { return it.key; });
-    return keys.filter(function (k) { return byKey[k]; });
+    if (tubeSwap) keys = keys.map(function (k) { return k === tubeSwap.from ? tubeSwap.to : k; });
+    return keys.filter(function (k, i) { return byKey[k] && keys.indexOf(k) === i; });
   }
   function savePinned(keys) { store.set('pinned', keys); }
   function refreshApps() {
