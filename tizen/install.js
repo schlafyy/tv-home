@@ -51,8 +51,13 @@ function push(remote, data) {
 adb._stream.on('connect', async () => {
   console.log('connected to ' + ip);
   if (extra) { await shell(extra, 'cmd_ret'); return process.exit(0); }
-  await push(REMOTE, fs.readFileSync(wgt));
-  console.log('pushed ' + wgt);
-  const out = await shell('0 vd_appinstall TvHomeSky1 ' + REMOTE, 'cmd_ret');
+  const data = fs.readFileSync(wgt);
+  // vd_appinstall files the app under the id given here, whatever the package says: always use the package's own.
+  const config = await (await lib('jszip').loadAsync(data)).file('config.xml').async('string');
+  const pkg = (config.match(/<tizen:application\b[^>]*\bpackage="([^"]+)"/) || [])[1];
+  if (!pkg) { console.error('no package id in ' + wgt); process.exit(1); }
+  await push(REMOTE, data);
+  console.log('pushed ' + wgt + ' (package ' + pkg + ')');
+  const out = await shell('0 vd_appinstall ' + pkg + ' ' + REMOTE, 'cmd_ret');
   process.exit(/install failed/.test(out) ? 1 : 0);
 });
