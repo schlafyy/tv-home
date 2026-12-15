@@ -592,7 +592,7 @@
   }());
   var TIZENBREW_ID = 'xvvl3S1bvH.TizenBrewStandalone';
   // Used when TizenBrew's service is not running to list its modules.
-  var KNOWN_MODULES = [{ appName: 'Nuvio TV', fullName: 'gh/NuvioMedia/NuvioTVTizen' }, { appName: 'Stremio Kai', fullName: 'gh/ITzAkai/kai' }, { appName: 'TizenTube', fullName: 'npm/@foxreis/tizentube' }];
+  var KNOWN_MODULES = [{ appName: 'Stremio Kai', fullName: 'gh/ITzAkai/kai' }, { appName: 'TizenTube', fullName: 'npm/@foxreis/tizentube' }];
   var MODULE_COLORS = ['#7b5cff', '#ff3b3b', '#1db954', '#f5a623', '#00a8e1'];
   var modules = [];
   var ws;
@@ -649,18 +649,19 @@
     } catch (e) { toast('TizenBrew could not be opened.'); }
   }
 
-  // Titles play in Nuvio. Its TizenBrew module only opens Nuvio's website and takes no title,
-  // so Nuvio opens at its home screen and the toast says what to look for.
-  function nuvioModule() {
-    return modules.filter(function (m) { return /nuvio/i.test(m.appName + m.fullName); })[0];
+  // Titles play in the installed Nuvio TV app (github.com/NuvioMedia/NuvioTVSmart, Tizen WGT), which opens
+  // a title's page from a nuvio:// link in the app control's contentTarget (NuvioWeb launchDeepLink.js).
+  var NUVIO_ID = 'NuvioTV001.NuvioTV';
+  function openNuvio(type, id) {
+    if (DEMO) return toast('Opening Nuvio');
+    var link = id && (type === 'movie' || type === 'series') ? 'nuvio://' + type + '/' + id : null;
+    var fail = function () { toast('Install Nuvio TV on this TV to play from here.'); };
+    try {
+      tizen.application.launchAppControl(new tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view', link, null, null,
+        link ? [new tizen.ApplicationControlData('contentTarget', [link])] : []), NUVIO_ID, function () {}, fail);
+    } catch (e) { fail(); }
   }
-  function openNuvio(name) {
-    var m = nuvioModule();
-    if (!m) return toast('Add Nuvio in TizenBrew (NuvioMedia/NuvioTVTizen) to play from here.');
-    if (typeof name === 'string') toast('Opening Nuvio: find “' + name + '” there.');
-    launchModule(m);
-  }
-  function play(name) { return function () { openNuvio(name); }; }
+  function play(type, id) { return function () { openNuvio(type, id); }; }
 
   // Back to Home after an app closes. Samsung sends you to its own screen when an app exits, so Home
   // watches the app it opened and comes back once it has closed, unless another app was opened meanwhile.
@@ -945,7 +946,7 @@
     show();
   }
 
-  // ---------- search (Cinemeta). OK opens Nuvio, and the toast says what to look for there. ----------
+  // ---------- search (Cinemeta). OK opens the title in Nuvio. ----------
   var IME_DONE = 65376, IME_CANCEL = 65385;
   function showSearch() {
     var results = [];
@@ -957,7 +958,7 @@
       if (code === KEY.ENTER) {
         var r = results[sel];
         closeOverlay();
-        return openNuvio(r.title);
+        return openNuvio(r.play.type, r.play.id);
       }
       var d = { 37: -1, 39: 1, 38: -8, 40: 8 }[code] || 0;
       var n = sel + d;
@@ -1066,7 +1067,7 @@
     var sub = it.type === 'series' && season ? 'S' + season + ' · E' + episode : left ? left + ' min left' : '';
     return {
       title: it.name, sub: sub, meta: sub, image: THUMB(it._id), backdrop: IMG('background', it._id),
-      progress: st.progress != null ? st.progress : st.duration ? Math.min(1, st.timeOffset / st.duration) : 0, action: play(it.name),
+      progress: st.progress != null ? st.progress : st.duration ? Math.min(1, st.timeOffset / st.duration) : 0, action: play(it.type, it._id),
     };
   }
 
@@ -1144,7 +1145,7 @@
     var latest = Math.max.apply(null, eps.map(function (v) { return Date.parse(v.released); }));
     var code = 'S' + first.season + ' · E' + first.episode;
     return {
-      title: it.name, released: latest, badge: 'New', action: play(it.name),
+      title: it.name, released: latest, badge: 'New', action: play('series', it._id),
       sub: eps.length === 1 ? code + ' · ' + ago(latest) : eps.length + ' new episodes · ' + ago(latest),
       meta: code + (first.name || first.title ? ' · ' + (first.name || first.title) : '') + (eps.length > 1 ? ' · then ' + (eps.length - 1) + ' more' : ''),
       desc: first.overview || first.description || '',
@@ -1166,7 +1167,7 @@
     var day = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : when.toLocaleDateString('en-GB', { weekday: 'long' });
     var code = 'S' + next.season + ' · E' + next.episode;
     return {
-      title: it.name, released: t, badge: day, action: play(it.name),
+      title: it.name, released: t, badge: day, action: play('series', it._id),
       sub: code + ' · ' + day, meta: code + (next.name || next.title ? ' · ' + (next.name || next.title) : '') + ' · out ' + day.toLowerCase(),
       desc: next.overview || next.description || '', image: THUMB(it._id), backdrop: IMG('background', it._id),
     };
@@ -1218,7 +1219,7 @@
     getJSON(CINEMETA + '/catalog/' + type + '/top.json').then(function (res) {
       row.items = (res.metas || []).slice(0, 20).map(function (m) {
         var meta = [m.releaseInfo, m.imdbRating ? '★ ' + m.imdbRating : '', (m.genres || m.genre || []).slice(0, 2).join(', ')].filter(Boolean).join('  ·  ');
-        return { title: m.name, meta: meta, desc: m.description, image: m.poster, backdrop: m.background || IMG('background', m.id), action: play(m.name) };
+        return { title: m.name, meta: meta, desc: m.description, image: m.poster, backdrop: m.background || IMG('background', m.id), action: play(type, m.id) };
       });
       render();
       settled();

@@ -5,8 +5,8 @@ A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/re
 - Continue watching from your Trakt account, which Nuvio keeps up to date (log in with a code at trakt.tv/activate)
 - New episodes of the series you watch, released since you last watched them, and what comes out this week
 - Search films and series (Cinemeta): press up from the top row to reach the magnifier above it
-- OK on a title opens Nuvio (TizenBrew module `NuvioMedia/NuvioTVTizen`) at its home screen, with a toast naming the title:
-  Nuvio's TV module only opens its website and takes no title
+- OK on a title opens its page in the installed Nuvio TV app (`NuvioTV001.NuvioTV`, the Tizen WGT from
+  github.com/NuvioMedia/NuvioTVSmart releases), through a `nuvio://movie|series/<imdb id>` link
 - Popular movies and series (Stremio Cinemeta)
 - Clock, date and local weather with the next hours and tomorrow (location from the TV's IP via geojs.io, or a city typed in Settings; weather from Open-Meteo)
 - A sky that follows the time of day and the weather; the focused title's backdrop fills the screen
@@ -52,7 +52,8 @@ Remote: arrows to move, OK to open, hold OK to edit an app tile, Back closes pan
 
 ## Limits
 
-- Nuvio opens at its home screen, not at the title: its TizenBrew module takes no arguments.
+- Nuvio's TizenBrew module (NuvioMedia/NuvioTVTizen) no longer works: its site, web.nuvioapp.space, is gone. Install the WGT:
+  unzip it, `node tizen/sign.js <folder> <out.wgt> <author.p12> <password>`, then `node tizen/install.js <TV IP> <out.wgt>`.
 - Continue watching shows what Trakt has: titles paused in Nuvio (with progress), and the last episode watched of each series.
 - As a module, leaving an app exits TizenBrew; the installed app does not have this problem.
 
