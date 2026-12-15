@@ -1029,17 +1029,17 @@
   // library items): state.video_id = 'imdb:season:episode', times in ms.
   function traktLibrary() {
     return freshToken().then(function () {
-      return Promise.all([trakt('sync/playback?extended=full'), trakt('sync/watched/shows')]);
+      // Watched shows no longer list their episodes, so each show's last episode comes from the recent history.
+      return Promise.all([trakt('sync/playback?extended=full'), trakt('sync/history/episodes?limit=200')]);
     }).then(function (r) {
       var byId = {};
-      r[1].forEach(function (w) {
-        var id = w.show.ids.imdb, last = null;
-        if (!id) return;
-        (w.seasons || []).forEach(function (s) {
-          if (!s.number) return; // specials
-          s.episodes.forEach(function (e) { if (!last || e.last_watched_at > last.at) last = { s: s.number, e: e.number, at: e.last_watched_at }; });
-        });
-        if (last) byId[id] = { _id: id, name: w.show.title, type: 'series', state: { video_id: id + ':' + last.s + ':' + last.e, lastWatched: last.at } };
+      r[1].forEach(function (h) {
+        var id = h.show.ids.imdb, e = h.episode;
+        if (!id || !e.season) return; // specials
+        var cur = byId[id] && byId[id].state, at = h.watched_at;
+        // plays imported together share a time: the later episode wins
+        if (cur && (cur.lastWatched > at || (cur.lastWatched === at && cur.order >= e.season * 1000 + e.number))) return;
+        byId[id] = { _id: id, name: h.show.title, type: 'series', state: { video_id: id + ':' + e.season + ':' + e.number, lastWatched: at, order: e.season * 1000 + e.number } };
       });
       r[0].forEach(function (p) {
         var movie = p.type === 'movie';
