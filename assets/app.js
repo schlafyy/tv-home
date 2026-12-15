@@ -6,12 +6,10 @@
   if (window.HOME_STARTED) return; // the loader may fall back to the built-in copy while GitHub's arrives
   window.HOME_STARTED = true;
 
-  var VERSION = '1.7.0';
+  var VERSION = '1.8.0';
   var T0 = (window.performance && performance.timing && performance.timing.navigationStart) || Date.now();
   var params = new URLSearchParams(location.search);
   var DEMO = params.has('demo');
-  var API = 'https://api.strem.io/api/';
-  var LINK = 'https://link.stremio.com/api/v2/';
   var CINEMETA = 'https://v3-cinemeta.strem.io';
   var IMG = function (kind, id) { return 'https://images.metahub.space/' + kind + '/medium/' + id + '/img'; };
   // cards are 400x225: the 480px still is ~22 KB, the full-screen one ~560 KB and 8 MB once decoded
@@ -594,7 +592,7 @@
   }());
   var TIZENBREW_ID = 'xvvl3S1bvH.TizenBrewStandalone';
   // Used when TizenBrew's service is not running to list its modules.
-  var KNOWN_MODULES = [{ appName: 'Stremio Kai', fullName: 'gh/ITzAkai/kai' }, { appName: 'TizenTube', fullName: 'npm/@foxreis/tizentube' }];
+  var KNOWN_MODULES = [{ appName: 'Nuvio TV', fullName: 'gh/NuvioMedia/NuvioTVTizen' }, { appName: 'Stremio Kai', fullName: 'gh/ITzAkai/kai' }, { appName: 'TizenTube', fullName: 'npm/@foxreis/tizentube' }];
   var MODULE_COLORS = ['#7b5cff', '#ff3b3b', '#1db954', '#f5a623', '#00a8e1'];
   var modules = [];
   var ws;
@@ -651,50 +649,18 @@
     } catch (e) { toast('TizenBrew could not be opened.'); }
   }
 
-  function stremioModule() {
-    return modules.filter(function (m) { return /kai|stremio/i.test(m.appName + m.fullName); })[0];
+  // Titles play in Nuvio. Its TizenBrew module only opens Nuvio's website and takes no title,
+  // so Nuvio opens at its home screen and the toast says what to look for.
+  function nuvioModule() {
+    return modules.filter(function (m) { return /nuvio/i.test(m.appName + m.fullName); })[0];
   }
-  function openStremio(title) {
-    var m = stremioModule();
-    if (!m) return toast('Add Stremio Kai in TizenBrew to play from here.');
-    // As a module, Home is replaced by Kai and cannot ask it for a title afterwards: Kai opens at its home screen.
-    if (title && IS_APP && title.id && (title.type === 'movie' || title.type === 'series')) return openInKai(m, title);
+  function openNuvio(name) {
+    var m = nuvioModule();
+    if (!m) return toast('Add Nuvio in TizenBrew (NuvioMedia/NuvioTVTizen) to play from here.');
+    if (typeof name === 'string') toast('Opening Nuvio: find “' + name + '” there.');
     launchModule(m);
   }
-  function kai(type, id, video) { return function () { openStremio({ type: type, id: id, video: video }); }; }
-
-  // Kai has no address for a title, but its phone remote (a service on this TV) can open one, and Home
-  // keeps running behind Kai. Home marks the lists Kai last reported to that service, opens Kai, waits
-  // for a fresh report (Kai's home screen is up) and then asks once for the title.
-  var KAI_REMOTE = 'http://127.0.0.1:8095/api/';
-  var kaiJob = 0;
-  function openInKai(m, title) {
-    var job = ++kaiJob, mark = Date.now();
-    var lists = function () {
-      return getJSON(KAI_REMOTE + 'info').then(function (i) {
-        return getJSON(KAI_REMOTE + 'browse?pin=' + i.pin).then(function (b) { return { pin: i.pin, lists: b }; });
-      });
-    };
-    var wait = function () {
-      if (job !== kaiJob) return;
-      var age = Date.now() - mark;
-      lists().then(function (r) {
-        // Still marked after 10 s: Kai was already open, so it does not report again, but it is listening.
-        if (r.lists.home === mark ? age < 10000 : !r.lists.labels) throw new Error('not yet');
-        if (job !== kaiJob) return;
-        kaiJob++;
-        fetch(KAI_REMOTE + 'open?pin=' + r.pin + '&type=' + title.type + '&id=' + encodeURIComponent(title.id) +
-          (title.video ? '&video=' + encodeURIComponent(title.video) : ''), { method: 'POST' }).catch(function () {});
-      }).catch(function () { if (age < 40000) setTimeout(wait, 700); });
-    };
-    lists().then(function (r) {
-      r.lists.home = mark;
-      return fetch(KAI_REMOTE + 'browse', { method: 'POST', body: JSON.stringify(r.lists) });
-    }).catch(function () { /* the service is not running yet: it starts with Kai */ }).then(function () {
-      launchModule(m);
-      setTimeout(wait, 700);
-    });
-  }
+  function play(name) { return function () { openNuvio(name); }; }
 
   // Back to Home after an app closes. Samsung sends you to its own screen when an app exits, so Home
   // watches the app it opened and comes back once it has closed, unless another app was opened meanwhile.
@@ -979,7 +945,7 @@
     show();
   }
 
-  // ---------- search (Cinemeta). OK opens the title in Kai; as a module Kai opens at its home screen, so the toast says what to search. ----------
+  // ---------- search (Cinemeta). OK opens Nuvio, and the toast says what to look for there. ----------
   var IME_DONE = 65376, IME_CANCEL = 65385;
   function showSearch() {
     var results = [];
@@ -991,8 +957,7 @@
       if (code === KEY.ENTER) {
         var r = results[sel];
         closeOverlay();
-        toast(IS_APP ? 'Opening “' + r.title + '” in Stremio Kai.' : 'Opening Stremio Kai: search for “' + r.title + '” there.');
-        return openStremio(r.play);
+        return openNuvio(r.title);
       }
       var d = { 37: -1, 39: 1, 38: -8, 40: 8 }[code] || 0;
       var n = sel + d;
@@ -1034,8 +999,64 @@
     if (DEMO && params.get('q')) { input.value = params.get('q'); run(); }
   }
 
-  // ---------- Stremio account ----------
-  var auth = store.get('auth', null);
+  // ---------- Trakt account (Nuvio keeps its history there) ----------
+  // Client ID of the "TV Home" app at developer.trakt.tv/apps. It is public by design (sent with every
+  // request); Trakt's newer apps have no client secret, and its device login needs only this ID.
+  var TRAKT = 'https://api.trakt.tv/';
+  var TRAKT_ID = 'UEnOskfhHDtPmkoMu78Znf8HYURSLZmTjT8v7gnEM6I';
+  var auth = store.get('trakt', null); // { access, refresh, expires }
+
+  function trakt(path, body) {
+    var h = { 'Content-Type': 'application/json', 'trakt-api-version': '2', 'trakt-api-key': TRAKT_ID };
+    if (auth && path.indexOf('oauth/') !== 0) h.Authorization = 'Bearer ' + auth.access;
+    return fetch(TRAKT + path, body ? { method: 'POST', headers: h, body: JSON.stringify(body) } : { headers: h }).then(function (r) {
+      if (!r.ok) { var e = new Error(path + ' ' + r.status); e.status = r.status; throw e; }
+      return r.status === 204 ? null : r.json();
+    });
+  }
+  function saveToken(t) {
+    auth = { access: t.access_token, refresh: t.refresh_token, expires: (t.created_at + t.expires_in) * 1000 };
+    store.set('trakt', auth);
+  }
+  function freshToken() {
+    if (Date.now() < auth.expires - 3600000) return Promise.resolve();
+    return trakt('oauth/token', { refresh_token: auth.refresh, client_id: TRAKT_ID,
+      redirect_uri: 'urn:ietf:wg:oauth:2.0:oob', grant_type: 'refresh_token' }).then(saveToken);
+  }
+
+  // Trakt's paused titles and watched shows, in the shape the rows below were written for (Stremio's
+  // library items): state.video_id = 'imdb:season:episode', times in ms.
+  function traktLibrary() {
+    return freshToken().then(function () {
+      return Promise.all([trakt('sync/playback?extended=full'), trakt('sync/watched/shows')]);
+    }).then(function (r) {
+      var byId = {};
+      r[1].forEach(function (w) {
+        var id = w.show.ids.imdb, last = null;
+        if (!id) return;
+        (w.seasons || []).forEach(function (s) {
+          if (!s.number) return; // specials
+          s.episodes.forEach(function (e) { if (!last || e.last_watched_at > last.at) last = { s: s.number, e: e.number, at: e.last_watched_at }; });
+        });
+        if (last) byId[id] = { _id: id, name: w.show.title, type: 'series', state: { video_id: id + ':' + last.s + ':' + last.e, lastWatched: last.at } };
+      });
+      r[0].forEach(function (p) {
+        var movie = p.type === 'movie';
+        var media = movie ? p.movie : p.show;
+        var id = media && media.ids.imdb;
+        if (!id) return;
+        var st = { lastWatched: p.paused_at, progress: p.progress / 100, duration: ((movie ? p.movie.runtime : p.episode.runtime) || 0) * 60000 };
+        st.timeOffset = st.duration * st.progress;
+        if (!movie) {
+          var cur = byId[id];
+          if (cur && cur.state.lastWatched > p.paused_at) return; // a later episode was watched since
+          st.video_id = id + ':' + p.episode.season + ':' + p.episode.number;
+        }
+        byId[id] = { _id: id, name: media.title, type: movie ? 'movie' : 'series', state: st };
+      });
+      return Object.keys(byId).map(function (k) { return byId[k]; });
+    });
+  }
 
   function libraryItem(it) {
     var st = it.state || {};
@@ -1045,7 +1066,7 @@
     var sub = it.type === 'series' && season ? 'S' + season + ' · E' + episode : left ? left + ' min left' : '';
     return {
       title: it.name, sub: sub, meta: sub, image: THUMB(it._id), backdrop: IMG('background', it._id),
-      progress: st.duration ? Math.min(1, st.timeOffset / st.duration) : 0, action: kai(it.type, it._id, it.type === 'series' ? st.video_id : ''),
+      progress: st.progress != null ? st.progress : st.duration ? Math.min(1, st.timeOffset / st.duration) : 0, action: play(it.name),
     };
   }
 
@@ -1063,38 +1084,33 @@
     if (DEMO) {
       ROW.continue.items = DEMO_LIBRARY.map(libraryItem);
       ROW.new.items = [
-        { title: 'The Bear', sub: 'S4 · E1 · 2 days ago', meta: 'S4 · E1 · Out 2 days ago', desc: 'A new season begins.', badge: 'New', image: THUMB('tt14452776'), backdrop: IMG('background', 'tt14452776'), action: openStremio },
-        { title: 'Severance', sub: '3 new episodes · yesterday', meta: 'S2 · E7 is next', badge: 'New', image: THUMB('tt11280740'), backdrop: IMG('background', 'tt11280740'), action: openStremio },
+        { title: 'The Bear', sub: 'S4 · E1 · 2 days ago', meta: 'S4 · E1 · Out 2 days ago', desc: 'A new season begins.', badge: 'New', image: THUMB('tt14452776'), backdrop: IMG('background', 'tt14452776'), action: play() },
+        { title: 'Severance', sub: '3 new episodes · yesterday', meta: 'S2 · E7 is next', badge: 'New', image: THUMB('tt11280740'), backdrop: IMG('background', 'tt11280740'), action: play() },
       ];
       ROW.soon.items = [
-        { title: 'Slow Horses', sub: 'S5 · E3 · Tomorrow', meta: 'S5 · E3 · out tomorrow', badge: 'Tomorrow', image: THUMB('tt5875444'), backdrop: IMG('background', 'tt5875444'), action: openStremio },
-        { title: 'The Last of Us', sub: 'S2 · E6 · Sunday', meta: 'S2 · E6 · out sunday', badge: 'Sunday', image: THUMB('tt3581920'), backdrop: IMG('background', 'tt3581920'), action: openStremio },
+        { title: 'Slow Horses', sub: 'S5 · E3 · Tomorrow', meta: 'S5 · E3 · out tomorrow', badge: 'Tomorrow', image: THUMB('tt5875444'), backdrop: IMG('background', 'tt5875444'), action: play() },
+        { title: 'The Last of Us', sub: 'S2 · E6 · Sunday', meta: 'S2 · E6 · out sunday', badge: 'Sunday', image: THUMB('tt3581920'), backdrop: IMG('background', 'tt3581920'), action: play() },
       ];
       count();
       return render();
     }
     if (!auth) {
-      ROW.continue.items = [{ title: 'Connect Stremio', sub: 'Show what you are watching here', accent: true, action: showLogin }];
+      ROW.continue.items = [{ title: 'Connect Trakt', sub: 'Show what you watch in Nuvio here', accent: true, action: showLogin }];
       count();
       return render();
     }
-    getJSON(API + 'datastoreGet', { authKey: auth.authKey, collection: 'libraryItem', ids: [], all: true }).then(function (res) {
-      if (res.error) {
-        if (res.error.code === 1) { auth = null; store.set('auth', null); return loadLibrary(); }
-        throw new Error(res.error.message);
-      }
-      var lib = res.result || [];
-      var items = lib.filter(function (it) {
-        var st = it.state || {};
-        return it.type !== 'other' && (!it.removed || it.temp) && (st.timeOffset > 0 || (it.type === 'series' && st.video_id));
-      });
-      items.sort(function (a, b) { return new Date(b.state.lastWatched || b._mtime) - new Date(a.state.lastWatched || a._mtime); });
+    traktLibrary().then(function (lib) {
+      var items = lib.slice().sort(function (a, b) { return Date.parse(b.state.lastWatched) - Date.parse(a.state.lastWatched); });
       ROW.continue.items = items.slice(0, 15).map(libraryItem);
-      if (!ROW.continue.items.length) ROW.continue.items = [{ title: 'Nothing in progress', sub: 'Start something in Stremio', action: function () { openStremio(); } }];
+      if (!ROW.continue.items.length) ROW.continue.items = [{ title: 'Nothing in progress', sub: 'Start something in Nuvio', action: play() }];
       render();
       count();
       loadNewEpisodes(lib);
-    }).catch(function () { count(); toast('Could not load your Stremio library.'); });
+    }).catch(function (e) {
+      if (e.status === 401 || e.status === 400) { auth = null; store.set('trakt', null); return loadLibrary(); } // signed out or refresh refused
+      count();
+      toast('Could not load your Trakt history.');
+    });
   }
 
   // ---------- new episodes of series in the library ----------
@@ -1128,7 +1144,7 @@
     var latest = Math.max.apply(null, eps.map(function (v) { return Date.parse(v.released); }));
     var code = 'S' + first.season + ' · E' + first.episode;
     return {
-      title: it.name, released: latest, badge: 'New', action: kai('series', it._id, first.id),
+      title: it.name, released: latest, badge: 'New', action: play(it.name),
       sub: eps.length === 1 ? code + ' · ' + ago(latest) : eps.length + ' new episodes · ' + ago(latest),
       meta: code + (first.name || first.title ? ' · ' + (first.name || first.title) : '') + (eps.length > 1 ? ' · then ' + (eps.length - 1) + ' more' : ''),
       desc: first.overview || first.description || '',
@@ -1150,7 +1166,7 @@
     var day = days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : when.toLocaleDateString('en-GB', { weekday: 'long' });
     var code = 'S' + next.season + ' · E' + next.episode;
     return {
-      title: it.name, released: t, badge: day, action: kai('series', it._id),
+      title: it.name, released: t, badge: day, action: play(it.name),
       sub: code + ' · ' + day, meta: code + (next.name || next.title ? ' · ' + (next.name || next.title) : '') + ' · out ' + day.toLowerCase(),
       desc: next.overview || next.description || '', image: THUMB(it._id), backdrop: IMG('background', it._id),
     };
@@ -1173,28 +1189,27 @@
 
   var pollTimer;
   function showLogin() {
-    var o = function (body) { openOverlay('<div class="panel"><h2>Connect Stremio</h2>' + body + '</div>', function (code) { if (isBack(code)) closeOverlay(); }); };
+    var o = function (body) {
+      openOverlay('<div class="panel"><h2>Connect Trakt</h2>' + body + '</div>', function (code) { if (isBack(code)) { clearInterval(pollTimer); closeOverlay(); } });
+    };
     o('<p>Getting a code…</p>');
-    getJSON(LINK + 'create?type=Create').then(function (res) {
-      var code = res && res.result && res.result.code;
-      if (!code) throw new Error('no code');
-      o('<p>On your phone, open <b>link.stremio.com</b>, log in and enter this code:</p><div class="code">' + esc(code) + '</div><p class="soft">Press Back to cancel.</p>');
-      var tries = 0;
+    trakt('oauth/device/code', { client_id: TRAKT_ID }).then(function (res) {
+      o('<p>On your phone, open <b>' + esc(res.verification_url.replace(/^https?:\/\//, '')) + '</b>, log in and enter this code:</p><div class="code">' +
+        esc(res.user_code) + '</div><p class="soft">Press Back to cancel.</p>');
+      var until = Date.now() + res.expires_in * 1000;
       clearInterval(pollTimer);
       pollTimer = setInterval(function () {
-        if (++tries > 200) { closeOverlay(); return; }
-        getJSON(LINK + 'read?type=Read&code=' + encodeURIComponent(code)).then(function (r) {
-          if (r && r.result && r.result.authKey) {
-            auth = { authKey: r.result.authKey };
-            store.set('auth', auth);
-            closeOverlay();
-            toast('Stremio connected.');
-            loadLibrary();
-          }
+        if (Date.now() > until) { clearInterval(pollTimer); closeOverlay(); return; }
+        trakt('oauth/device/token', { code: res.device_code, client_id: TRAKT_ID }).then(function (t) {
+          clearInterval(pollTimer);
+          saveToken(t);
+          closeOverlay();
+          toast('Trakt connected.');
+          loadLibrary();
         }).catch(function () { /* not confirmed yet */ });
-      }, 3000);
+      }, (res.interval || 5) * 1000);
     }).catch(function () {
-      o('<p>Could not reach Stremio. Check the internet connection and try again.</p>');
+      o('<p>Could not reach Trakt. Check the internet connection and try again.</p>');
     });
   }
 
@@ -1203,7 +1218,7 @@
     getJSON(CINEMETA + '/catalog/' + type + '/top.json').then(function (res) {
       row.items = (res.metas || []).slice(0, 20).map(function (m) {
         var meta = [m.releaseInfo, m.imdbRating ? '★ ' + m.imdbRating : '', (m.genres || m.genre || []).slice(0, 2).join(', ')].filter(Boolean).join('  ·  ');
-        return { title: m.name, meta: meta, desc: m.description, image: m.poster, backdrop: m.background || IMG('background', m.id), action: kai(type, m.id) };
+        return { title: m.name, meta: meta, desc: m.description, image: m.poster, backdrop: m.background || IMG('background', m.id), action: play(m.name) };
       });
       render();
       settled();
@@ -1225,7 +1240,6 @@
       clearInterval(slideTimer);
       return;
     }
-    kaiJob++; // Home is on screen again: no longer waiting to hand a title to Kai
     wake();
     if (!DEMO) loadLibrary();
   });

@@ -2,10 +2,11 @@
 
 A TV home screen for Samsung Tizen TVs running [TizenBrew](https://github.com/reisxd/TizenBrew).
 
-- Continue watching from your Stremio account (log in with a code at link.stremio.com)
+- Continue watching from your Trakt account, which Nuvio keeps up to date (log in with a code at trakt.tv/activate)
 - New episodes of the series you watch, released since you last watched them, and what comes out this week
 - Search films and series (Cinemeta): press up from the top row to reach the magnifier above it
-- OK on a title opens it in Stremio Kai: the film's page, or the episode with its streams (installed app only)
+- OK on a title opens Nuvio (TizenBrew module `NuvioMedia/NuvioTVTizen`) at its home screen, with a toast naming the title:
+  Nuvio's TV module only opens its website and takes no title
 - Popular movies and series (Stremio Cinemeta)
 - Clock, date and local weather with the next hours and tomorrow (location from the TV's IP via geojs.io, or a city typed in Settings; weather from Open-Meteo)
 - A sky that follows the time of day and the weather; the focused title's backdrop fills the screen
@@ -36,6 +37,12 @@ same certificate.
 All apps shows the version, where the code came from and measured speed (time to open, frame rate
 while moving around).
 
+### Trakt
+
+Home reads Trakt as the "TV Home" app at developer.trakt.tv/apps; its Client ID is in `app.js`
+(public by design; Trakt's newer apps have no client secret). On the TV, OK on *Connect Trakt*
+shows a code for trakt.tv/activate.
+
 ## Install as a TizenBrew module
 
 TizenBrew → Module Manager → Add module → GitHub → `schlafyy/tv-home`.
@@ -45,8 +52,8 @@ Remote: arrows to move, OK to open, hold OK to edit an app tile, Back closes pan
 
 ## Limits
 
-- Kai has no address for a title. The installed app asks Kai's phone-remote service (port 8095 on the TV) to open it once
-  Kai's home screen is up; if Kai was already open this takes about 10 seconds. As a module, posters open Kai at its home page.
+- Nuvio opens at its home screen, not at the title: its TizenBrew module takes no arguments.
+- Continue watching shows what Trakt has: titles paused in Nuvio (with progress), and the last episode watched of each series.
 - As a module, leaving an app exits TizenBrew; the installed app does not have this problem.
 
 ## Preview
